@@ -66,3 +66,7 @@ Then run `bin/benchmark --set=mine --model=...`. `data/` is never committed. Pho
 ## Data
 
 Sample receipts come from ICDAR 2019 SROIE, through [zzzDavid/ICDAR-2019-SROIE](https://github.com/zzzDavid/ICDAR-2019-SROIE). They are downloaded, not included here.
+
+## License
+
+Copyright (C) 2026 Mustari Shafiq. Licensed under the [GNU AGPL v3.0](LICENSE): if you change Keepslip and let others use it over a network, you must offer them your source code.
