@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DemoLimits;
 use App\Http\Middleware\PageData;
 use App\Http\Middleware\PageHeaders;
 use Illuminate\Console\Scheduling\Schedule;
@@ -12,7 +13,7 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(web: __DIR__.'/../routes/web.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [PageHeaders::class, PageData::class]);
+        $middleware->web(append: [PageHeaders::class, PageData::class, DemoLimits::class]);
         // Only believed about https. The address is not, or a visitor could dodge the login limit.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
     })

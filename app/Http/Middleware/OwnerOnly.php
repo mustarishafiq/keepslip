@@ -12,6 +12,9 @@ class OwnerOnly
 
     public function handle(Request $request, Closure $next): mixed
     {
+        if ($this->settings->isDemo()) {
+            return $next($request);
+        }
         $password = $this->settings->get('password');
         if ($password === null) {
             return redirect('/setup');

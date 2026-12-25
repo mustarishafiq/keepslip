@@ -17,6 +17,7 @@ Route::middleware(OwnerOnly::class)->group(function () {
     Route::get('/receipts', [ReceiptController::class, 'index']);
     Route::get('/warranties', [ReceiptController::class, 'warranties']);
     Route::post('/receipts', [ReceiptController::class, 'store']);
+    Route::post('/receipts/sample', [ReceiptController::class, 'sample']);
     Route::put('/receipts/{id}', [ReceiptController::class, 'update'])->whereNumber('id');
     Route::delete('/receipts/{id}', [ReceiptController::class, 'destroy'])->whereNumber('id');
     Route::post('/receipts/{id}/retry', [ReceiptController::class, 'retry'])->whereNumber('id');

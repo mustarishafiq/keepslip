@@ -1,0 +1,11 @@
+name: Tax pack for a country
+description: Ask for one, or correct one
+body:
+  - type: input
+    attributes: { label: Country and tax year, placeholder: Singapore 2026 }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Official sources, description: Links to the tax office's own pages. A pack can't be made without them. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What people can claim, or what is wrong }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Console\Commands\Demo;
+use App\DemoReader;
 use App\Inbox;
 use App\Jobs\ReadReceipt;
 use App\Models\Receipt;
@@ -70,7 +72,23 @@ class ReceiptController extends OwnerPages
     public function store(Request $request, Inbox $inbox): RedirectResponse
     {
         $request->validate(['photo' => ['required', 'file', 'max:'.Inbox::MAX_BYTES / 1024]], ['photo.max' => 'That file is over 10 MB. Choose a smaller photo.', 'photo.*' => 'Choose a photo of up to 10 MB.']);
-        $receipt = $inbox->keep($this->owner, $request->file('photo')->getContent());
+
+        return $this->add($inbox, $request->file('photo')->getContent());
+    }
+
+    /** For someone looking around the demo without a receipt at hand. */
+    public function sample(Inbox $inbox): RedirectResponse
+    {
+        abort_unless($this->settings->isDemo(), 404);
+        $photos = array_map(fn (string $id) => (string) file_get_contents(DemoReader::folder()."/$id.jpg"), Demo::SAMPLES);
+        $new = array_find($photos, fn (string $photo) => ! $this->owner->receipts()->where('photo_hash', hash('sha256', $photo))->exists());
+
+        return $this->add($inbox, $new ?? $photos[0]);
+    }
+
+    private function add(Inbox $inbox, string $photo): RedirectResponse
+    {
+        $receipt = $inbox->keep($this->owner, $photo);
         if ($receipt === null) {
             throw ValidationException::withMessages(['photo' => 'Use a photo in JPEG, PNG or WebP.']);
         }

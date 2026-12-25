@@ -1,0 +1,13 @@
+{
+  "merchant": "Klinik Pergigian Senyum",
+  "date": "2026-04-10",
+  "currency": "MYR",
+  "total": "270.00",
+  "country": "MY",
+  "item": "Dental treatment",
+  "category": "health",
+  "tax": [
+    "dental",
+    270
+  ]
+}

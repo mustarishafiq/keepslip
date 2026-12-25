@@ -36,5 +36,12 @@ jobs:
           test "$(docker compose ps --status running -q | wc -l)" = 5
           docker compose exec -T reminders php artisan keepslip:remind | grep 'Reminders sent: 0'
           docker compose exec -T app php -r 'exit(ini_get("upload_max_filesize") === "11M" && extension_loaded("zip") && file_exists("tax/MY-2026.json") ? 0 : 1);'
+      - name: The demo opens without a password and reads its sample photo
+        run: |
+          docker compose -f compose.demo.yaml up -d
+          for i in $(seq 60); do curl -fsS localhost:8088/up >/dev/null && break; sleep 1; done
+          curl -fsS -c jar localhost:8088/ | grep -q '"component":"Home"'
+          token=$(awk '$6 == "XSRF-TOKEN" { print $7 }' jar | sed 's/%3D/=/g')
+          curl -fsSL -b jar -c jar -H "X-XSRF-TOKEN: $token" -d '' localhost:8088/receipts/sample | grep -q 'Prairie Photo'
       - if: failure()
-        run: docker compose logs
+        run: docker compose logs; docker compose -f compose.demo.yaml logs

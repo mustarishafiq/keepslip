@@ -27,7 +27,7 @@ export default function Shell({ title, subtitle, children, plain }) {
     const { url, props } = usePage()
     const [adding, setAdding] = useState(false)
     const path = url.split('?')[0]
-    const { opened, notice } = props
+    const { opened, notice, demo } = props
     // Reading happens in the background, so look again until it is done.
     const waiting = opened?.status === 'reading' || [...(props.rows ?? []), ...(props.recent ?? [])].some((r) => r.status === 'reading')
 
@@ -52,15 +52,16 @@ export default function Shell({ title, subtitle, children, plain }) {
                     {link('/warranties', 'Warranties')}
                     {link('/tax', 'Tax')}
                     <button type="button" className="nav-link nav-add" onClick={() => setAdding(true)}><span><Icon name="add" /></span>Add</button>
-                    {link('/settings', 'Settings')}
+                    {!demo && link('/settings', 'Settings')}
                 </nav>
             </div>
             <main className="main">
                 <header className="top">
                     <div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
                     {!plain && <button type="button" className="primary top-add" onClick={() => setAdding(true)}><Icon name="add" />Add receipt</button>}
-                    <Link href="/settings" className="top-settings" aria-label="Settings"><Icon name="/settings" /></Link>
+                    {!demo && <Link href="/settings" className="top-settings" aria-label="Settings"><Icon name="/settings" /></Link>}
                 </header>
+                {demo && <p className="demo"><b>Demo</b> All receipts here are invented. Restart to reset.</p>}
                 {children}
             </main>
             <Toast notice={notice} />

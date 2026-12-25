@@ -1,0 +1,13 @@
+{
+  "merchant": "Kedai Komputer Cerah",
+  "date": "2026-03-02",
+  "currency": "MYR",
+  "total": "2888.00",
+  "country": "MY",
+  "item": "Laptop",
+  "category": "electronics",
+  "tax": [
+    "lifestyle",
+    2799
+  ]
+}

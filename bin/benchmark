@@ -12,9 +12,10 @@ $set = basename($options['set'] ?? 'public');
 $model = $options['model'] ?? exit("Add --model=vendor/name\n");
 $maxCost = (float) ($options['max-cost'] ?? 1.0);
 $data = __DIR__.'/../data';
+$folder = $set === 'world' ? __DIR__.'/../demo/receipts' : "$data/$set";
 
 $images = [];
-foreach (glob("$data/$set/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: [] as $path) {
+foreach (glob("$folder/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: [] as $path) {
     $label = preg_replace('/\.\w+$/', '.json', $path);
     if (is_file($label)) {
         $images[pathinfo($path, PATHINFO_FILENAME)] = $path;
@@ -23,7 +24,7 @@ foreach (glob("$data/$set/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: [] as $path) {
     }
 }
 $images = array_slice($images, 0, (int) ($options['limit'] ?? 1000), true);
-$images === [] && exit("No labelled receipts in data/$set\n");
+$images === [] && exit("No labelled receipts for $set\n");
 
 // Answers are kept, so scoring again is free.
 $cache = "$data/runs/$set/".str_replace(['/', ':'], '_', $model).'-'.OpenRouterReader::version();

@@ -39,7 +39,7 @@ class ReadReceipt implements ShouldQueue
                 Cache::forever('reader_error', Str::limit($answer['error'], 200));
                 $error = new \RuntimeException("Reading receipt {$this->receipt->id}: {$answer['error']}");
                 // A bad key, no credit or a refused request will not mend itself.
-                if (preg_match('/^HTTP 4(?!08|29)/', $answer['error'])) {
+                if (($answer['final'] ?? false) || preg_match('/^HTTP 4(?!08|29)/', $answer['error'])) {
                     $this->fail($error);
 
                     return;

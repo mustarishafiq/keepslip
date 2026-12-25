@@ -1,0 +1,545 @@
+{
+ "ae-perfume": {
+  "merchant": "Dar Al Nada Perfumes",
+  "company": null,
+  "country": "AE",
+  "currency": null,
+  "date_printed": "27/02/2026",
+  "total": "230.00",
+  "items": [
+   {
+    "name": "Rose Perfume 50ml",
+    "amount": "185.00"
+   },
+   {
+    "name": "Incense",
+    "amount": "45.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "other",
+  "hard_to_read": false
+ },
+ "au-drill": {
+  "merchant": "Bolt & Board",
+  "company": null,
+  "country": "AU",
+  "currency": "AUD",
+  "date_printed": "14/10/2026",
+  "total": "213.95",
+  "items": [
+   {
+    "name": "Cordless Drill 18V Kit",
+    "amount": "189.00"
+   },
+   {
+    "name": "Drill Bit Set 13pc",
+    "amount": "24.95"
+   }
+  ],
+  "adjustments": [],
+  "category": "tools",
+  "hard_to_read": false
+ },
+ "br-phone": {
+  "merchant": "Loja Vento Sul",
+  "company": "Vento Sul Comercio Ltda",
+  "country": "BR",
+  "currency": "BRL",
+  "date_printed": "10/08/2026",
+  "total": "1849.80",
+  "items": [
+   {
+    "name": "Smartphone 128GB",
+    "amount": "1899.90"
+   },
+   {
+    "name": "Capa protetora",
+    "amount": "49.90"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Desconto",
+    "amount": "-100.00"
+   }
+  ],
+  "category": "electronics",
+  "hard_to_read": false
+ },
+ "ca-lamp": {
+  "merchant": "Luma Home",
+  "company": null,
+  "country": "CA",
+  "currency": "CAD",
+  "date_printed": "03/11/2026",
+  "total": "80.47",
+  "items": [
+   {
+    "name": "Lampe de bureau / Desk lamp",
+    "amount": "69.99"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "TPS/GST 5%",
+    "amount": "3.50"
+   },
+   {
+    "name": "TVQ/QST 9.975%",
+    "amount": "6.98"
+   }
+  ],
+  "category": "home",
+  "hard_to_read": false
+ },
+ "ch-knives": {
+  "merchant": "Berghaus Küche",
+  "company": null,
+  "country": "CH",
+  "currency": "CHF",
+  "date_printed": "24.07.2026",
+  "total": "1228.50",
+  "items": [
+   {
+    "name": "Messerblock 8-teilig",
+    "amount": "1149.50"
+   },
+   {
+    "name": "Schleifstein",
+    "amount": "79.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "home",
+  "hard_to_read": false
+ },
+ "de-jacket": {
+  "merchant": "Nordpfad Outdoor",
+  "company": "Nordpfad Handels GmbH",
+  "country": "DE",
+  "currency": "EUR",
+  "date_printed": "02.11.2026",
+  "total": "142.85",
+  "items": [
+   {
+    "name": "Regenjacke Gr. M",
+    "amount": "129.90"
+   },
+   {
+    "name": "Pflegemittel",
+    "amount": "12.95"
+   }
+  ],
+  "adjustments": [],
+  "category": "clothing",
+  "hard_to_read": false
+ },
+ "es-groceries": {
+  "merchant": "Mercado La Higuera",
+  "company": null,
+  "country": "ES",
+  "currency": "EUR",
+  "date_printed": "18-12-2026",
+  "total": "21.55",
+  "items": [
+   {
+    "name": "Naranjas 2kg",
+    "amount": "3.10"
+   },
+   {
+    "name": "Aceite de oliva 1L",
+    "amount": "9.45"
+   },
+   {
+    "name": "Pan",
+    "amount": "1.20"
+   },
+   {
+    "name": "Queso curado",
+    "amount": "7.80"
+   }
+  ],
+  "adjustments": [],
+  "category": "groceries",
+  "hard_to_read": false
+ },
+ "fr-books": {
+  "merchant": "Librairie du Pont Bleu",
+  "company": null,
+  "country": "FR",
+  "currency": "EUR",
+  "date_printed": "21/11/2026",
+  "total": "23.40",
+  "items": [
+   {
+    "name": "Roman poche",
+    "amount": "8.90"
+   },
+   {
+    "name": "Bande dessinée",
+    "amount": "14.50"
+   }
+  ],
+  "adjustments": [],
+  "category": "books",
+  "hard_to_read": false
+ },
+ "gb-headphones": {
+  "merchant": "Harbour Audio",
+  "company": null,
+  "country": "GB",
+  "currency": "GBP",
+  "date_printed": "12/01/2026",
+  "total": "149.00",
+  "items": [
+   {
+    "name": "Wireless Headphones H2",
+    "amount": "149.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "electronics",
+  "hard_to_read": false
+ },
+ "id-shoes": {
+  "merchant": "Toko Langkah Baru",
+  "company": null,
+  "country": "ID",
+  "currency": "IDR",
+  "date_printed": "21 Agustus 2026",
+  "total": "658000",
+  "items": [
+   {
+    "name": "Sepatu lari",
+    "amount": "649000"
+   },
+   {
+    "name": "Kaos kaki 2 psg",
+    "amount": "59000"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Diskon member",
+    "amount": "-50000"
+   }
+  ],
+  "category": "clothing",
+  "hard_to_read": false
+ },
+ "in-pressure-cooker": {
+  "merchant": "Sunrise Kitchenware",
+  "company": null,
+  "country": "IN",
+  "currency": "INR",
+  "date_printed": "05/06/2026",
+  "total": "7000.00",
+  "items": [
+   {
+    "name": "Pressure Cooker 5L",
+    "amount": "2450.00"
+   },
+   {
+    "name": "Mixer Grinder 750W",
+    "amount": "4899.00"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Discount",
+    "amount": "-349.00"
+   }
+  ],
+  "category": "appliances",
+  "hard_to_read": false
+ },
+ "it-coffee-machine": {
+  "merchant": "Casa Aroma",
+  "company": "Casa Aroma S.r.l.",
+  "country": "IT",
+  "currency": null,
+  "date_printed": "06/03/2026",
+  "total": "224.80",
+  "items": [
+   {
+    "name": "Macchina caffè espresso",
+    "amount": "219.00"
+   },
+   {
+    "name": "Caffè macinato 250g",
+    "amount": "5.80"
+   }
+  ],
+  "adjustments": [],
+  "category": "appliances",
+  "hard_to_read": false
+ },
+ "jp-pump": {
+  "merchant": "風見サイクル 川沿い店",
+  "company": null,
+  "country": "JP",
+  "currency": "JPY",
+  "date_printed": "2026年10月3日",
+  "total": "5180",
+  "items": [
+   {
+    "name": "フロアポンプ",
+    "amount": "4200"
+   },
+   {
+    "name": "チューブ 700C",
+    "amount": "980"
+   }
+  ],
+  "adjustments": [],
+  "category": "tools",
+  "hard_to_read": false
+ },
+ "kr-kettle": {
+  "merchant": "하늘전자",
+  "company": null,
+  "country": "KR",
+  "currency": "KRW",
+  "date_printed": "2026-05-19",
+  "total": "73900",
+  "items": [
+   {
+    "name": "전기주전자 1.7L",
+    "amount": "58900"
+   },
+   {
+    "name": "머그컵 2P",
+    "amount": "15000"
+   }
+  ],
+  "adjustments": [],
+  "category": "appliances",
+  "hard_to_read": false
+ },
+ "kw-watch": {
+  "merchant": "Pearl Time",
+  "company": null,
+  "country": "KW",
+  "currency": "KWD",
+  "date_printed": "09-07-2026",
+  "total": "49.250",
+  "items": [
+   {
+    "name": "Men's Watch Classic",
+    "amount": "42.750"
+   },
+   {
+    "name": "Leather Strap",
+    "amount": "6.500"
+   }
+  ],
+  "adjustments": [],
+  "category": "other",
+  "hard_to_read": false
+ },
+ "mx-pharmacy": {
+  "merchant": "Farmacia Colibrí",
+  "company": null,
+  "country": "MX",
+  "currency": "MXN",
+  "date_printed": "12/05/2026",
+  "total": "285.50",
+  "items": [
+   {
+    "name": "Termómetro digital",
+    "amount": "189.00"
+   },
+   {
+    "name": "Vitamina C",
+    "amount": "96.50"
+   }
+  ],
+  "adjustments": [],
+  "category": "health",
+  "hard_to_read": false
+ },
+ "my-dentist": {
+  "merchant": "Klinik Pergigian Senyum",
+  "company": null,
+  "country": "MY",
+  "currency": "MYR",
+  "date_printed": "10-04-2026",
+  "total": "270.00",
+  "items": [
+   {
+    "name": "Scaling and polishing",
+    "amount": "150.00"
+   },
+   {
+    "name": "Tampalan / Filling",
+    "amount": "120.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "health",
+  "hard_to_read": false
+ },
+ "my-laptop": {
+  "merchant": "Kedai Komputer Cerah",
+  "company": null,
+  "country": "MY",
+  "currency": "MYR",
+  "date_printed": "02/03/2026",
+  "total": "2888.00",
+  "items": [
+   {
+    "name": "Laptop 14\" 16GB",
+    "amount": "2799.00"
+   },
+   {
+    "name": "Beg laptop",
+    "amount": "89.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "electronics",
+  "hard_to_read": false
+ },
+ "my-racket": {
+  "merchant": "Sukan Jaya",
+  "company": null,
+  "country": "MY",
+  "currency": "MYR",
+  "date_printed": "14/06/2026",
+  "total": "204.00",
+  "items": [
+   {
+    "name": "Badminton racket",
+    "amount": "159.00"
+   },
+   {
+    "name": "T-shirt",
+    "amount": "45.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "other",
+  "hard_to_read": false
+ },
+ "sg-chair": {
+  "merchant": "Merbau & Co",
+  "company": null,
+  "country": "SG",
+  "currency": "SGD",
+  "date_printed": "30 Jan 2026",
+  "total": "414.00",
+  "items": [
+   {
+    "name": "Ergonomic Office Chair",
+    "amount": "389.00"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Delivery",
+    "amount": "25.00"
+   }
+  ],
+  "category": "home",
+  "hard_to_read": false
+ },
+ "th-fan": {
+  "merchant": "ร้านลมเย็น",
+  "company": null,
+  "country": "TH",
+  "currency": null,
+  "date_printed": "17/04/2569",
+  "total": "1290.00",
+  "items": [
+   {
+    "name": "พัดลมตั้งพื้น 16 นิ้ว",
+    "amount": "1290.00"
+   }
+  ],
+  "adjustments": [],
+  "category": "appliances",
+  "hard_to_read": false
+ },
+ "us-camera": {
+  "merchant": "Prairie Photo",
+  "company": null,
+  "country": "US",
+  "currency": "USD",
+  "date_printed": "11/04/2026",
+  "total": "495.55",
+  "items": [
+   {
+    "name": "Compact Camera P7",
+    "amount": "449.00"
+   },
+   {
+    "name": "64GB SD Card",
+    "amount": "18.50"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Sales Tax 6.000%",
+    "amount": "28.05"
+   }
+  ],
+  "category": "electronics",
+  "hard_to_read": false
+ },
+ "us-diner": {
+  "merchant": "Marlow's Diner",
+  "company": null,
+  "country": "US",
+  "currency": "USD",
+  "date_printed": "09/08/26",
+  "total": "57.60",
+  "items": [
+   {
+    "name": "Pancake Stack",
+    "amount": "21.00"
+   },
+   {
+    "name": "Omelet",
+    "amount": "13.50"
+   },
+   {
+    "name": "Coffee",
+    "amount": "10.50"
+   }
+  ],
+  "adjustments": [
+   {
+    "name": "Tax",
+    "amount": "3.60"
+   },
+   {
+    "name": "Tip",
+    "amount": "9.00"
+   }
+  ],
+  "category": "eating out",
+  "hard_to_read": false
+ },
+ "za-braai": {
+  "merchant": "Veld & Vuur",
+  "company": "Veld and Vuur (Pty) Ltd",
+  "country": "ZA",
+  "currency": "ZAR",
+  "date_printed": "2026/09/26",
+  "total": "2433.99",
+  "items": [
+   {
+    "name": "Charcoal Grill 57cm",
+    "amount": "2399.00"
+   },
+   {
+    "name": "Firelighters",
+    "amount": "34.99"
+   }
+  ],
+  "adjustments": [],
+  "category": "home",
+  "hard_to_read": false
+ }
+}

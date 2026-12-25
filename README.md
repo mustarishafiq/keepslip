@@ -1,10 +1,25 @@
 # Keepslip
 
+[![Tests](https://github.com/mustarishafiq/keepslip/actions/workflows/tests.yml/badge.svg)](https://github.com/mustarishafiq/keepslip/actions/workflows/tests.yml)
+
 > Snap a receipt. Find it later. Get reminded before the warranty ends.
 
 Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving. Later, find it on a web page made for phones, tablets and computers.
 
-**Status: early.** You can capture receipts, find them, get warranty reminders, and collect receipts for tax.
+![Keepslip on a computer and a phone: warranties that end soon, a receipt waiting for its date, and tax receipts](docs/images/cover.jpg)
+
+**Status: early.** Everything below works, but it is new. Keep your paper receipts for now.
+
+## Look around first
+
+With [Docker](https://docs.docker.com/get-docker/), this opens a demo full of invented receipts. It needs no bot, key or password.
+
+```sh
+git clone https://github.com/mustarishafiq/keepslip && cd keepslip
+docker compose -f compose.demo.yaml up --build
+```
+
+Open <http://localhost:8088>. Press **Add receipt**, then **Use a sample photo**. The demo shows what a real model answered for that photo, so it works offline. To remove it, press Ctrl+C and run `docker compose -f compose.demo.yaml down`.
 
 ## What it does today
 
@@ -16,13 +31,17 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 - Finds a receipt by its shop or by anything printed on it, and shows what is still under warranty.
 - Collects receipts for tax: suggests which ones may count, applies the limits, and puts the list and photos in one ZIP file. Malaysia 2026 is included, and [adding a country](docs/tax-packs.md) takes one file.
 - Handles any currency, and never mixes them.
+- Reads receipts in many languages. In [our test](docs/reading-test.md), date, currency and total were right or flagged on all 24 invented receipts from 21 countries.
+
+| Find it | Check it | Claim it |
+|---|---|---|
+| ![List of receipts on a phone](docs/images/receipts.jpg) | ![A receipt that was just read, with its photo](docs/images/check.jpg) | ![Tax page on a phone](docs/images/tax.jpg) |
 
 ## Run it
 
-You need [Docker](https://docs.docker.com/get-docker/) with Compose.
+In the `keepslip` folder:
 
 ```sh
-git clone https://github.com/mustarishafiq/keepslip && cd keepslip
 docker compose up -d --build
 ```
 
@@ -90,6 +109,10 @@ php artisan keepslip:bot
 php artisan queue:work --timeout=150
 php artisan schedule:work
 ```
+
+## Help out
+
+Try the demo, add your country's [tax pack](docs/tax-packs.md), or tell us about a receipt that is read wrongly. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

@@ -15,6 +15,16 @@ final class ReceiptDate
 
     public static function parse(?string $printed, ?string $country): self
     {
+        if ($country === 'TH') {
+            // Thailand counts from 543 years earlier: 2569 is 2026, and so is 69. Changed first, because leap years differ.
+            $printed = preg_replace_callback('/(?<!\d)2[4-6]\d\d(?!\d)|(?<=[-\/. ])[5-9]\d(?![\d:])/', fn (array $m) => (string) ($m[0] - (strlen($m[0]) === 4 ? 543 : 43)), (string) $printed);
+        }
+
+        return self::read($printed, $country);
+    }
+
+    private static function read(?string $printed, ?string $country): self
+    {
         $text = trim((string) $printed);
 
         if (preg_match('/(?<!\d)(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})(?!\d)/u', $text, $m)) {

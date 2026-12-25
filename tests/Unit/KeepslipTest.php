@@ -53,6 +53,10 @@ final class KeepslipTest extends TestCase
     public static function dates(): array
     {
         return [
+            'thai year' => ['17/04/2569 11:05', 'TH', '2026-04-17'],
+            'short thai year' => ['17/04/69', 'TH', '2026-04-17'],
+            'western year in thailand' => ['17/04/2026', 'TH', '2026-04-17'],
+            'thai leap day' => ['29/02/2571', 'TH', '2028-02-29'],
             ['03/04/2026', 'MY', '2026-04-03'], ['03/04/2026', 'US', '2026-03-04'],
             ['03/04/2026', null, null, true], ['03/04/2026', 'CA', null, true],
             ['25/12/2018', null, '2018-12-25'], ['12/25/2018', null, '2018-12-25'], ['05/05/2026', null, '2026-05-05'],

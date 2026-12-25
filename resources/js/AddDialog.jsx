@@ -1,8 +1,10 @@
-import { useForm } from '@inertiajs/react'
+import { useForm, usePage } from '@inertiajs/react'
 import Dialog from './Dialog'
 
 export default function AddDialog({ onClose }) {
     const form = useForm({ photo: null })
+    const { demo } = usePage().props
+    const sample = () => form.post('/receipts/sample', { onSuccess: onClose })
     const choose = (e) => {
         const photo = e.target.files[0]
         if (!photo) return
@@ -21,6 +23,7 @@ export default function AddDialog({ onClose }) {
                     <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={form.processing} />
                     <span className="button" aria-hidden="true">{form.processing ? `${form.progress?.percentage ?? 0}%` : 'Choose photo'}</span>
                 </label>
+                {demo && <button type="button" className="second" onClick={sample} disabled={form.processing}>Use a sample photo</button>}
                 {form.errors.photo && <p className="error" role="alert">{form.errors.photo}</p>}
             </div>
         </Dialog>

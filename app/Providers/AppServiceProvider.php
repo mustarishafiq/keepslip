@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\DemoReader;
 use App\Settings;
 use App\Telegram\Telegram;
 use Illuminate\Support\Facades\Vite;
@@ -19,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(ReceiptReader::class, fn () => new OpenRouterReader(app(Settings::class)->get('model'), app(Settings::class)->get('openrouter_key') ?? ''));
+        $this->app->bind(ReceiptReader::class, fn () => app(Settings::class)->isDemo() ? new DemoReader : new OpenRouterReader(app(Settings::class)->get('model'), app(Settings::class)->get('openrouter_key') ?? ''));
         $this->app->bind(Telegram::class, fn () => new Telegram(app(Settings::class)->get('telegram_token') ?? ''));
     }
 }

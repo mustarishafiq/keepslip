@@ -1,0 +1,13 @@
+name: Something is wrong
+description: A fault, or a receipt that was read wrongly
+body:
+  - type: markdown
+    attributes:
+      value: "**Please don't attach a real receipt.** This page is public. Type the lines that matter, with invented names and numbers."
+  - type: textarea
+    attributes: { label: What happened, description: What you did, what you saw, and what you expected. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Country and currency of the receipt, description: Only if it is about reading one. }
+  - type: textarea
+    attributes: { label: Log, description: "The last lines of `docker compose logs`. Remove anything private.", render: text }

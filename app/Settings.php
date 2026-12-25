@@ -33,6 +33,12 @@ class Settings
         DB::table('settings')->where('name', $name)->delete();
     }
 
+    /** Only true in a database that keepslip:demo filled, so the setting alone never opens a real one. */
+    public function isDemo(): bool
+    {
+        return config('keepslip.demo') && $this->get('demo') !== null;
+    }
+
     /** The person whose receipts the web page shows. */
     public function owner(): ?User
     {
