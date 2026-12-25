@@ -1,0 +1,269 @@
+{
+  "country": "MY",
+  "name": "Malaysia",
+  "year": 2026,
+  "currency": "MYR",
+  "starts": "2026-01-01",
+  "ends": "2026-12-31",
+  "checked": "2026-12-25",
+  "keep": "Keep the receipts for seven years after the end of the year you file. For 2026, filed in 2027, that is until 31 December 2034.",
+  "missing": "Reliefs that do not come from a receipt are not here, such as those for yourself, a spouse, children, EPF and SSPN.",
+  "sources": {
+    "tp1": {
+      "title": "LHDN, Explanatory notes for Form TP1 (2026)",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/bi-explanatory-notes-for-from-tp1-2026-1.pdf"
+    },
+    "ruling": {
+      "title": "LHDN, Public Ruling No. 5/2026",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf"
+    },
+    "pcb": {
+      "title": "LHDN, Specification for monthly tax deductions 2026",
+      "url": "https://www.hasil.gov.my/wp-content/uploads/spesifikasi-kaedah-pengiraan-berkomputer-pcb-2026.pdf"
+    }
+  },
+  "reliefs": [
+    {
+      "id": "lifestyle",
+      "name": "Lifestyle",
+      "limit": 2500,
+      "art": "books",
+      "parts": [
+        {
+          "id": "lifestyle",
+          "name": "Books, devices, internet and courses",
+          "covers": "Books, newspapers and magazines, a computer, smartphone or tablet, internet bills in your name, and self-improvement courses. For you, your spouse or your children.",
+          "excludes": "Extra warranty charges, and devices used for business.",
+          "source": "ruling",
+          "words": ["book", "books", "buku", "novel", "komik", "comic", "majalah", "magazine", "newspaper", "surat khabar", "ebook", "laptop", "macbook", "komputer", "smartphone", "iphone", "ipad", "galaxy tab", "broadband", "unifi", "fibre internet", "internet bill"],
+          "except": ["buku nota", "buku latihan", "note book", "exercise book", "book shelf", "warranty", "case", "casing", "cable", "kabel", "charger", "screen protector"],
+          "kinds": ["books"]
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "limit": 1000,
+      "art": "sports",
+      "parts": [
+        {
+          "id": "sports",
+          "name": "Equipment, facilities, gym and competitions",
+          "covers": "Sports equipment, renting or entering a sports facility, competition fees, gym membership and sports training. For you, your spouse, your children or your parents.",
+          "excludes": "Sports shoes, which are only proposed from 2027, and motorised two-wheeled bicycles.",
+          "condition": "Parents must live in Malaysia.",
+          "source": "tp1",
+          "words": ["badminton", "racket", "racquet", "raket", "shuttlecock", "dumbbell", "yoga mat", "gym", "gimnasium", "gymnasium", "fitness", "futsal", "football", "bola sepak", "basketball", "bola keranjang", "tennis", "ping pong", "swimming pool", "kolam renang", "golf"],
+          "except": ["shoe", "shoes", "kasut", "shirt", "t-shirt", "jersey", "baju", "shorts", "socks", "stokin", "cap"]
+        }
+      ]
+    },
+    {
+      "id": "medical",
+      "name": "Medical",
+      "limit": 10000,
+      "art": "health",
+      "parts": [
+        {
+          "id": "treatment",
+          "name": "Serious disease and fertility treatment",
+          "covers": "Treatment of a serious disease, or fertility treatment, for you, your spouse or your child.",
+          "condition": "You also need a certificate from a registered doctor.",
+          "source": "tp1"
+        },
+        {
+          "id": "vaccines",
+          "name": "Vaccines",
+          "limit": 1000,
+          "covers": "Vaccines registered with the National Pharmaceutical Regulatory Agency (NPRA).",
+          "source": "tp1",
+          "words": ["vaccine", "vaccines", "vaccination", "vaksin", "pemvaksinan", "influenza", "hpv", "pneumococcal"]
+        },
+        {
+          "id": "dental",
+          "name": "Dental care",
+          "limit": 1000,
+          "covers": "Examination, extraction, filling, scaling, dentures and root canal treatment.",
+          "condition": "You also need a certificate from a registered dentist.",
+          "source": "tp1",
+          "words": ["dental", "dentist", "pergigian", "tooth extraction", "scaling", "denture", "root canal"],
+          "except": ["floss", "toothbrush", "toothpaste", "mouthwash"]
+        },
+        {
+          "id": "checkups",
+          "name": "Check-ups, screening and mental health",
+          "limit": 1000,
+          "covers": "A full medical check-up, disease screening, mental health consultation, and equipment to check your own health.",
+          "source": "tp1",
+          "words": ["medical check-up", "medical checkup", "medical examination", "pemeriksaan perubatan", "health screening", "saringan kesihatan", "glucometer", "glucose meter", "blood pressure monitor"]
+        },
+        {
+          "id": "learning",
+          "name": "Learning disability support for a child",
+          "covers": "Diagnosis, early intervention and rehabilitation for a child aged 18 or under, for conditions such as autism, ADHD and Down syndrome.",
+          "source": "ruling",
+          "words": ["early intervention", "intervensi awal", "speech therapy", "occupational therapy"]
+        }
+      ]
+    },
+    {
+      "id": "parents",
+      "name": "Parents and grandparents",
+      "limit": 8000,
+      "art": "parents",
+      "parts": [
+        {
+          "id": "parents-care",
+          "name": "Treatment, dental and care",
+          "covers": "Medical and dental treatment, special needs and carer costs for your parents or grandparents.",
+          "condition": "They must live in Malaysia, and be treated in Malaysia.",
+          "source": "tp1"
+        },
+        {
+          "id": "parents-checkups",
+          "name": "Check-ups and vaccines",
+          "limit": 1000,
+          "covers": "A full medical check-up and vaccines for your parents or grandparents.",
+          "condition": "They must live in Malaysia, and be examined in Malaysia.",
+          "source": "tp1"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Your own study",
+      "limit": 7000,
+      "art": "study",
+      "parts": [
+        {
+          "id": "degree",
+          "name": "Course fees",
+          "covers": "Fees for your own course. Below master’s level it must be law, accounting, Islamic finance, technical, vocational, industrial, scientific or technology. For a master’s or doctorate, any subject.",
+          "condition": "The course must be recognised by the government.",
+          "source": "tp1",
+          "words": ["tuition fee", "tuition fees", "yuran pengajian", "universiti", "university"]
+        },
+        {
+          "id": "skills",
+          "name": "Skills courses",
+          "limit": 2000,
+          "covers": "A course to learn a new skill or improve one, run by a body recognised under the National Skills Development Act (Act 652).",
+          "source": "pcb"
+        }
+      ]
+    },
+    {
+      "id": "childcare",
+      "name": "Childcare",
+      "limit": 3000,
+      "art": "childcare",
+      "parts": [
+        {
+          "id": "childcare",
+          "name": "Childcare centre and kindergarten",
+          "covers": "Fees for a registered childcare centre, transit centre or kindergarten, for a child aged 12 or under.",
+          "source": "tp1",
+          "words": ["taska", "tadika", "kindergarten", "nursery", "daycare", "day care", "childcare", "child care", "pusat jagaan"],
+          "except": ["plant"]
+        }
+      ]
+    },
+    {
+      "id": "breastfeeding",
+      "name": "Breastfeeding",
+      "limit": 1000,
+      "art": "bottle",
+      "parts": [
+        {
+          "id": "breastfeeding",
+          "name": "Breastfeeding equipment",
+          "covers": "Breast pumps, and equipment to collect, store and cool milk, for a child aged 2 or under.",
+          "condition": "A mother’s own claim, once every two years.",
+          "source": "tp1",
+          "words": ["breast pump", "breastpump", "pam susu", "breast milk", "milk storage"]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "name": "Greener, safer home",
+      "limit": 2500,
+      "art": "charger",
+      "parts": [
+        {
+          "id": "ev",
+          "name": "Electric vehicle charging",
+          "covers": "Buying, installing or renting a charger, and charging subscriptions.",
+          "excludes": "Vehicles used for business.",
+          "source": "tp1",
+          "words": ["ev charger", "ev charging", "wallbox"]
+        },
+        {
+          "id": "compost",
+          "name": "Food waste composter",
+          "covers": "A composting machine for your home.",
+          "condition": "Once every three years.",
+          "source": "ruling",
+          "words": ["composter", "composting machine", "mesin kompos"]
+        },
+        {
+          "id": "security",
+          "name": "Food waste grinder and CCTV",
+          "covers": "Buying and installing a food waste grinder or CCTV at home.",
+          "condition": "Once every two years.",
+          "source": "ruling",
+          "words": ["food waste grinder", "food waste disposer", "cctv", "security camera"]
+        }
+      ]
+    },
+    {
+      "id": "tourism",
+      "name": "Days out in Malaysia",
+      "limit": 1000,
+      "art": "ticket",
+      "parts": [
+        {
+          "id": "tourism",
+          "name": "Entrance fees",
+          "covers": "Entrance to museums, theme parks, national and marine parks, wildlife parks, zoos and geoparks, and to cultural and arts programmes.",
+          "source": "ruling",
+          "words": ["zoo", "museum", "muzium", "theme park", "taman tema", "national park", "taman negara", "marine park", "wildlife park", "geopark"]
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "name": "Equipment for a disability",
+      "limit": 6000,
+      "art": "aid",
+      "parts": [
+        {
+          "id": "equipment",
+          "name": "Basic supporting equipment",
+          "covers": "Such as a wheelchair, hearing aid, prosthetic limb or dialysis machine, for you, your spouse, your child or your parents.",
+          "excludes": "Glasses and contact lenses.",
+          "condition": "The person must be registered with the Department of Social Welfare (JKM).",
+          "source": "tp1",
+          "words": ["wheelchair", "kerusi roda", "hearing aid", "alat bantu dengar"]
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "name": "Education and medical insurance",
+      "limit": 4000,
+      "art": "shield",
+      "parts": [
+        {
+          "id": "insurance",
+          "name": "Premiums",
+          "covers": "Education or medical insurance or takaful, for you, your spouse or your children.",
+          "excludes": "Life insurance, which has its own limit.",
+          "source": "pcb",
+          "words": ["medical insurance", "insurans perubatan", "takaful perubatan", "education insurance"]
+        }
+      ]
+    }
+  ]
+}

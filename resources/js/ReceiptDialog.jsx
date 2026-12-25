@@ -12,12 +12,22 @@ const addYears = (iso, years) => {
     return `${y + years}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`
 }
 
-export default function ReceiptDialog({ receipt, categories, onClose }) {
+export default function ReceiptDialog({ receipt, categories, taxPacks, onClose }) {
     const [deleting, setDeleting] = useState(false)
     const form = useForm({
         item: receipt.named ?? '', shop: receipt.shop ?? '', category: receipt.category ?? 'other', currency: receipt.currency ?? '',
         total: receipt.amount, bought_on: receipt.boughtOn ?? '', cover_ends_on: receipt.coverEndsOn ?? '',
+        tax_part: receipt.taxPart ?? '', tax_amount: receipt.taxAmount ?? '',
     })
+    const pack = taxPacks.find((p) => form.data.bought_on >= p.starts && form.data.bought_on <= p.ends)
+    const part = pack?.reliefs.flatMap((r) => r.parts).find((p) => p.id === form.data.tax_part)
+    const sameMoney = pack?.currency === form.data.currency.trim().toUpperCase()
+    const choosePart = (id, amount) => {
+        form.setData((data) => ({ ...data, tax_part: id, tax_amount: ['', 'none'].includes(id) ? '' : amount ?? (data.tax_amount || (sameMoney ? data.total : '')) }))
+        form.clearErrors('tax_part', 'tax_amount')
+    }
+    // Another year has other reliefs, so a choice made for the old one does not carry over.
+    form.transform((data) => (pack ? data : { ...data, tax_part: data.tax_part === 'none' ? 'none' : '', tax_amount: '' }))
     const field = (name, label, more) => (
         <Field label={label} value={form.data[name]} error={form.errors[name]} onChange={(v) => { form.setData(name, v); form.clearErrors(name) }} autoCapitalize="sentences" {...more} />
     )
@@ -26,7 +36,7 @@ export default function ReceiptDialog({ receipt, categories, onClose }) {
     if (deleting) {
         return (
             <Dialog title="Delete this receipt?" onClose={() => setDeleting(false)}>
-                <div className="dialog-body"><p>{receipt.item} and its photo will be deleted. This can’t be undone.</p></div>
+                <div className="dialog-body"><p>{receipt.item} and its photo will be deleted. This can’t be undone.{receipt.taxAmount && ' It counts for tax, so you may need it later.'}</p></div>
                 <div className="dialog-foot">
                     <button type="button" className="second" onClick={() => setDeleting(false)}>Keep</button>
                     <button type="button" className="danger" onClick={() => router.delete(`/receipts/${receipt.id}`)}>Delete</button>
@@ -61,7 +71,10 @@ export default function ReceiptDialog({ receipt, categories, onClose }) {
                                 <div className="input"><select id="category" value={form.data.category} onChange={(e) => form.setData('category', e.target.value)}>
                                     {categories.map((c) => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}</select></div></div>
                             {field('shop', 'Shop', { maxLength: 100, hint: receipt.company && receipt.company !== receipt.shop ? receipt.company : '' })}
-                            <div className="money">{field('currency', 'Currency', { maxLength: 3, autoCapitalize: 'characters' })}{field('total', 'Total', { inputMode: 'decimal' })}</div>
+                            <div className="money">{field('currency', 'Currency', { maxLength: 3, autoCapitalize: 'characters' })}{field('total', 'Total', { inputMode: 'decimal', onChange: (v) => {
+                                form.setData((data) => ({ ...data, total: v, tax_amount: part && sameMoney && data.tax_amount === data.total ? v : data.tax_amount }))
+                                form.clearErrors('total')
+                            } })}</div>
                             {field('bought_on', 'Bought on', { type: 'date', hint: form.data.bought_on ? day(form.data.bought_on) : '' })}
                             {field('cover_ends_on', 'Warranty ends (optional)', { type: 'date', hint: form.data.cover_ends_on ? day(form.data.cover_ends_on) : '' })}
                             {form.data.bought_on && (
@@ -72,6 +85,21 @@ export default function ReceiptDialog({ receipt, categories, onClose }) {
                                     })}
                                     <button type="button" aria-pressed={!form.data.cover_ends_on} onClick={() => form.setData('cover_ends_on', '')}>None</button>
                                 </div>
+                            )}
+                            {pack && (
+                                <>
+                                    <div className="field"><label htmlFor="tax">Tax {pack.year}</label>
+                                        <div className="input"><select id="tax" value={part || form.data.tax_part === 'none' ? form.data.tax_part : ''} onChange={(e) => choosePart(e.target.value)}>
+                                            <option value="">Not decided</option><option value="none">Not for tax</option>
+                                            {pack.reliefs.map((r) => (r.parts.length === 1
+                                                ? <option key={r.id} value={r.parts[0].id}>{r.name}</option>
+                                                : <optgroup key={r.id} label={r.name}>{r.parts.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>))}
+                                        </select></div>
+                                        {form.errors.tax_part ? <p className="error" role="alert">{form.errors.tax_part}</p> : part && <p className="hint">{part.covers}{part.condition && ` ${part.condition}`}</p>}
+                                    </div>
+                                    {receipt.hint && !form.data.tax_part && <button type="button" className="second" onClick={() => choosePart(receipt.hint.part, receipt.hint.amount)}>Count {pack.currency} {receipt.hint.amount} for {pack.reliefs.find((r) => r.parts.some((p) => p.id === receipt.hint.part)).name}?</button>}
+                                    {part && field('tax_amount', `Amount for tax (${pack.currency})`, { inputMode: 'decimal', hint: 'Leave out anything on the receipt that doesn’t count.' })}
+                                </>
                             )}
                             <button type="button" className="quiet delete" onClick={() => setDeleting(true)}>Delete receipt</button>
                         </div>

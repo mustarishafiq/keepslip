@@ -4,7 +4,7 @@
 
 Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving. Later, find it on a web page made for phones, tablets and computers.
 
-**Status: early.** You can capture receipts, find them, and get warranty reminders. Packs of receipts for tax time come next.
+**Status: early.** You can capture receipts, find them, get warranty reminders, and collect receipts for tax.
 
 ## What it does today
 
@@ -14,6 +14,7 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 - Points out a receipt you already saved.
 - Reminds you in Telegram 30 days and 7 days before a warranty ends, at an hour you choose.
 - Finds a receipt by its shop or by anything printed on it, and shows what is still under warranty.
+- Collects receipts for tax: suggests which ones may count, applies the limits, and puts the list and photos in one ZIP file. Malaysia 2026 is included, and [adding a country](docs/tax-packs.md) takes one file.
 - Handles any currency, and never mixes them.
 
 ## Run it
@@ -52,7 +53,7 @@ git pull && docker compose up -d --build
 - Photos and details stay on your machine, in the `photos` and `db` Docker volumes. Back up both together: the key that decrypts your settings is in `photos`.
 - Each photo goes to OpenRouter to be read. One sent to the bot also passes through Telegram. OpenRouter is asked to use only providers that do not keep or train on it.
 - The bot token and OpenRouter key are stored encrypted and never shown again.
-- Only people you invite can use the bot, and each person sees only their own receipts. The web page shows the receipts of the first person who linked Telegram; the others use the bot.
+- Only people you invite can use the bot, and each person sees only their own receipts. The web page shows the receipts of the first person who linked Telegram; the others use the bot, so tax packs are only for that first person.
 - Deleting a receipt deletes its photo from your machine. A copy in your Telegram chat stays until you delete it there.
 
 ## How it works
@@ -66,11 +67,13 @@ git pull && docker compose up -d --build
 | PostgreSQL | Receipts, and the queue |
 | [`src/`](src) | Turns what the model read into dates and amounts. Plain code, so the same text always gives the same answer |
 
+Each file in [`tax/`](tax) holds what one country lets you claim for one year. See [how to add one](docs/tax-packs.md).
+
 To use another AI provider, write a class that implements [`ReceiptReader`](src/ReceiptReader.php).
 
 ## Develop
 
-Needs PHP 8.3 with `pdo_pgsql` and `pcntl`, Node 22, and PostgreSQL databases named `keepslip` and `keepslip_test`.
+Needs PHP 8.3 with `pdo_pgsql`, `pcntl` and `zip`, Node 22, and PostgreSQL databases named `keepslip` and `keepslip_test`.
 
 ```sh
 composer install

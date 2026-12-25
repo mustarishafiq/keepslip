@@ -5,34 +5,22 @@ namespace App\Http\Controllers;
 use App\Inbox;
 use App\Jobs\ReadReceipt;
 use App\Models\Receipt;
-use App\Models\User;
-use App\Reminders;
-use App\Settings;
-use App\Telegram\Card;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
 use Inertia\Response;
 use Keepslip\Money;
 use Keepslip\Reading;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** The owner's own receipts. Other people's are never looked up here. */
-class ReceiptController
+class ReceiptController extends OwnerPages
 {
     private const PAGE = 60;
-
-    private User $owner;
-
-    public function __construct(private readonly Reminders $reminders, Settings $settings)
-    {
-        $this->owner = $settings->owner() ?? abort(redirect('/settings'));
-    }
 
     public function home(Request $request): Response
     {
@@ -108,6 +96,8 @@ class ReceiptController
             'total' => ['required', 'string', 'max:30'],
             'bought_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.ReadReceipt::latestToday()],
             'cover_ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:bought_on'],
+            'tax_part' => ['nullable', 'string', 'max:40'],
+            'tax_amount' => ['nullable', 'string', 'max:30'],
         ], [
             'shop.required' => 'Add the shop.', 'currency.*' => 'Use three letters, such as MYR.', 'total.required' => 'Add the total.',
             'bought_on.before_or_equal' => 'That day is in the future.', 'bought_on.*' => 'Choose the day you bought it.',
@@ -118,8 +108,9 @@ class ReceiptController
         if ($typed === null || $typed[0] !== $data['currency']) {
             throw ValidationException::withMessages(['total' => 'Type an amount, such as '.Money::plain(7999, $data['currency']).'.']);
         }
+        $tax = $request->has('tax_part') ? $this->taxes->decide($data['tax_part'] ?? null, $data['tax_amount'] ?? null, $data['bought_on'], $data['currency'], $typed[1]) : [];
         $shopChanged = $receipt->shop !== $data['shop'];
-        $receipt->update([...$data, 'total' => $typed[1], 'status' => 'saved', 'date_options' => null, 'flags' => null] + ($shopChanged ? ['company' => null] : []));
+        $receipt->update([...Arr::except($data, ['tax_part', 'tax_amount']), ...$tax, 'total' => $typed[1], 'status' => 'saved', 'date_options' => null, 'flags' => null] + ($shopChanged ? ['company' => null] : []));
 
         return $this->back($request)->with('notice', 'Receipt saved');
     }
@@ -145,58 +136,5 @@ class ReceiptController
     public function photo(int $id): BinaryFileResponse
     {
         return response()->file(Storage::disk('local')->path($this->find($id)->photo_path));
-    }
-
-    private function find(int $id): Receipt
-    {
-        return $this->owner->receipts()->findOrFail($id);
-    }
-
-    /** To the page the panel was opened from, with the panel closed. */
-    private function back(Request $request): RedirectResponse
-    {
-        $from = parse_url((string) $request->headers->get('referer'));
-        parse_str($from['query'] ?? '', $query);
-        unset($query['open']);
-        $path = in_array($from['path'] ?? '/', ['/receipts', '/warranties'], true) ? $from['path'] : '/';
-
-        return redirect($path.($query ? '?'.http_build_query($query) : ''));
-    }
-
-    /** @return Collection<int, Receipt> */
-    private function covered(): Collection
-    {
-        return $this->owner->receipts()->where('status', 'saved')->where('cover_ends_on', '>=', $this->reminders->today())->orderBy('cover_ends_on')->orderBy('id')->get();
-    }
-
-    /** @param array<string, mixed> $props */
-    private function page(string $name, Request $request, array $props): Response
-    {
-        return Inertia::render($name, $props + [
-            'opened' => function () use ($request) {
-                $receipt = $this->owner->receipts()->find($request->integer('open'));
-
-                return $receipt === null ? null : $this->row($receipt) + [
-                    'company' => $receipt->company, 'named' => $receipt->item, 'printed' => $receipt->date_printed, 'choices' => $receipt->date_options ?? [],
-                    'amount' => $receipt->total === null || $receipt->currency === null ? '' : Money::plain($receipt->total, $receipt->currency),
-                    'notes' => $receipt->status === 'review' ? Card::notes($receipt) : [],
-                ];
-            },
-            'categories' => Reading::CATEGORIES,
-        ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function row(Receipt $receipt): array
-    {
-        $left = $receipt->cover_ends_on ? (int) $this->reminders->today()->diffInDays($receipt->cover_ends_on) : null;
-        $length = $receipt->cover_ends_on && $receipt->bought_on ? max(1, $receipt->bought_on->diffInDays($receipt->cover_ends_on)) : 1;
-
-        return [
-            'id' => $receipt->id, 'status' => $receipt->status, 'item' => $receipt->label(), 'shop' => $receipt->shop, 'category' => $receipt->category,
-            'currency' => $receipt->currency, 'total' => $receipt->total === null || $receipt->currency === null ? null : Money::plain($receipt->total, $receipt->currency, ','),
-            'boughtOn' => $receipt->bought_on?->toDateString(), 'coverEndsOn' => $receipt->cover_ends_on?->toDateString(),
-            'left' => $left, 'part' => $left === null ? 0 : round(min(1, max(0.03, $left / $length)), 3),
-        ];
     }
 }

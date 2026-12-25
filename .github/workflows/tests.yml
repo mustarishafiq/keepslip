@@ -35,6 +35,6 @@ jobs:
           docker compose exec -T worker touch storage/app/private/check
           test "$(docker compose ps --status running -q | wc -l)" = 5
           docker compose exec -T reminders php artisan keepslip:remind | grep 'Reminders sent: 0'
-          docker compose exec -T app php -r 'exit(ini_get("upload_max_filesize") === "11M" ? 0 : 1);'
+          docker compose exec -T app php -r 'exit(ini_get("upload_max_filesize") === "11M" && extension_loaded("zip") && file_exists("tax/MY-2026.json") ? 0 : 1);'
       - if: failure()
         run: docker compose logs
