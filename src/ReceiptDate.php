@@ -10,7 +10,8 @@ final class ReceiptDate
     /** Both orders are in everyday use, so the user must be asked. */
     private const MIXED = ['CA'];
 
-    private function __construct(public readonly ?string $iso, public readonly bool $ambiguous) {}
+    /** @param list<string> $options the possible dates, when the order of day and month is unclear */
+    private function __construct(public readonly ?string $iso, public readonly bool $ambiguous, public readonly array $options = []) {}
 
     public static function parse(?string $printed, ?string $country): self
     {
@@ -29,7 +30,7 @@ final class ReceiptDate
                 return self::make($year, $a, $b);
             }
             if ($country === null || in_array($country, self::MIXED, true)) {
-                return new self(null, true);
+                return new self(null, true, array_values(array_filter([self::make($year, $b, $a)->iso, self::make($year, $a, $b)->iso])));
             }
 
             return in_array($country, self::MONTH_FIRST, true) ? self::make($year, $a, $b) : self::make($year, $b, $a);

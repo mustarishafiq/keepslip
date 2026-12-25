@@ -12,7 +12,8 @@ final class Scorer
     public static function score(Reading $reading, array $truth): array
     {
         return [
-            'merchant' => self::sameName((string) $reading->merchant, $truth['merchant']),
+            // Labels may give the shop's brand or its registered company.
+            'merchant' => self::sameName((string) $reading->merchant, $truth['merchant']) || self::sameName((string) $reading->company, $truth['merchant']),
             'date' => $reading->date === $truth['date'],
             'currency' => $reading->currency === $truth['currency'],
             'total' => $reading->total !== null && $reading->total === Money::toMinor($truth['total'], $truth['currency']),

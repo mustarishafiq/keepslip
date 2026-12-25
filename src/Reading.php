@@ -13,6 +13,12 @@ final class Reading
         public readonly ?int $total,
         public readonly array $flags,
         public readonly bool $currencyAssumed,
+        public readonly ?string $company,
+        public readonly ?string $country,
+        public readonly ?string $item,
+        public readonly ?string $datePrinted,
+        /** @var list<string> */
+        public readonly array $dateOptions,
     ) {}
 
     /** @param array<string, mixed> $raw */
@@ -57,7 +63,28 @@ final class Reading
             $flags[] = 'items_do_not_add_up';
         }
 
-        return new self($merchant, $date->iso, $currency, $total, $flags, $currencyAssumed);
+        return new self($merchant, $date->iso, $currency, $total, $flags, $currencyAssumed,
+            $text('company'), $country, self::mainItem($raw, $currency), $text('date_printed'), $date->options);
+    }
+
+    /**
+     * The most expensive line, as a first guess at what the receipt is for.
+     *
+     * @param  array<string, mixed>  $raw
+     */
+    private static function mainItem(array $raw, ?string $currency): ?string
+    {
+        $best = null;
+        $highest = PHP_INT_MIN;
+        foreach ((array) ($raw['items'] ?? []) as $line) {
+            $name = is_array($line) && is_string($line['name'] ?? null) ? trim($line['name']) : '';
+            $amount = $name === '' ? null : Money::toMinor($line['amount'] ?? null, $currency ?? 'USD');
+            if ($amount !== null && $amount > $highest) {
+                [$best, $highest] = [$name, $amount];
+            }
+        }
+
+        return $best;
     }
 
     /** @param array<string, mixed> $raw */

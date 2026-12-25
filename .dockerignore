@@ -1,0 +1,7 @@
+.git
+.env
+data
+vendor
+tests
+storage/app/private/*
+storage/logs/*

@@ -1,0 +1,44 @@
+x-app: &app
+  build: .
+  image: keepslip
+  init: true
+  restart: unless-stopped
+  env_file: .env
+  environment: { DB_HOST: db }
+  volumes: ["photos:/app/storage/app/private"]
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: php artisan migrate --force
+    depends_on: { db: { condition: service_healthy } }
+
+  bot:
+    <<: *app
+    command: php artisan keepslip:bot
+    stop_grace_period: 35s
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *app
+    command: php artisan queue:work --timeout=150 --max-time=3600
+    stop_grace_period: 160s
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+volumes:
+  db:
+  photos:

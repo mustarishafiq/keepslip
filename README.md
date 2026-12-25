@@ -2,70 +2,63 @@
 
 > Snap a receipt. Find it later. Get reminded before the warranty ends.
 
-**Status: Phase 0.** Before building the app, this repo answers one question: can an AI model read receipts well enough?
+Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving.
 
-## Result
+**Status: early.** Capturing receipts works. The web app for finding them, and the warranty reminders, come next.
 
-30 Malaysian receipts, read twice: as clean scans, and as copies made to look like tilted, faded, shadowed phone photos.
+## What it does today
 
-| Model | Condition | Read | Date | Currency | Total | Wrong but not flagged | Cost each | Time each |
-|---|---|---|---|---|---|---|---|---|
-| `google/gemini-4-hydrogen` | clean | 30/30 | 30 | 30 | 30 | 0 | $0.0098 | 6.9 s |
-| | worn | 30/30 | 30 | 30 | 30 | 0 | $0.0129 | 10.1 s |
-| `mistralai/mistral-5-flash` | clean | 30/30 | 30 | 30 | 30 | 0 | $0.0006 | 10.9 s |
-| | worn | 29/30 | 28 | 29 | 29 | 1 | $0.0009 | 15.7 s |
-| `qwen/qwen4-35b-a3b` | clean | 30/30 | 29 | 28 | 26 | 0 | $0.0004 | 4.4 s |
-| | worn | 29/30 | 25 | 28 | 23 | 1 | $0.0004 | 6.3 s |
-
-"Wrong but not flagged" covers date, currency and total. It is the number that matters most, because nobody is told to look. Measured on 25 December 2026, one run each.
-
-**Shop names** matched the label for 79% to 87% of receipts. Most misses are not reading errors: the receipt shows a brand (`DAISO JAPAN`) and the label has the company (`BAIFU (M) SDN BHD`).
-
-### Read this with care
-
-- Every receipt is Malaysian. Nothing here shows how well other countries or languages work.
-- The receipts have been public since 2019, so models may have seen them in training.
-- The worn copies are made by a script. Real crumpled receipts will differ.
-- 30 receipts is a small sample.
-- Three labels were corrected after checking the images, because they gave a figure other than the amount payable. They are listed in `bin/fetch-samples`.
-- Two rules were added after a trial on two of these receipts: use the country's currency when none is printed, and ignore a symbol in front of an amount.
-
-## How it decides
-
-The model copies what is printed. Plain code decides what it means, so the same text always gives the same answer.
-
-- `03/04/2026` is read by the receipt's country. If the country is unknown, it is flagged instead of guessed.
-- Money is stored in the currency's smallest unit: none for JPY, two decimals for MYR, three for KWD.
-- Missing fields, future dates, hard-to-read print and items that do not add up are flagged for a person.
+- Keeps the original photo first, then reads it. If reading fails, the photo is safe and you can try again or type the details.
+- Never saves a guess. You press **Save receipt** or **Fix something**.
+- Asks when a date is unclear: `03/04/2026` can be 3 April or 4 March.
+- Points out a receipt you already saved.
+- Records when the warranty ends.
+- Handles any currency, and never mixes them.
 
 ## Run it
 
-Needs PHP 8.3 and an [OpenRouter](https://openrouter.ai) key. `make-worn` also needs Python with Pillow.
+You need [Docker](https://docs.docker.com/get-docker/), a Telegram bot token from [@BotFather](https://t.me/BotFather), and an [OpenRouter](https://openrouter.ai) key with a spending limit. Reading a receipt cost about $0.01 to $0.02 in [our test](docs/reading-test.md).
+
+```sh
+git clone https://github.com/mustarishafiq/keepslip && cd keepslip
+cp .env.example .env
+```
+
+1. In `.env`, fill in `TELEGRAM_BOT_TOKEN`, `OPENROUTER_API_KEY` and `DB_PASSWORD` (any long password).
+2. Run `docker compose up -d --build`.
+3. Send your bot a message. It replies with your Telegram ID.
+4. Put that ID in `TELEGRAM_ALLOWED_IDS` and run `docker compose up -d` again.
+5. Send a photo of a receipt.
+
+The bot asks Telegram for messages, so it works at home without a domain or open ports. If something is wrong, look at `docker compose logs bot worker`.
+
+## Your data
+
+- Photos and details stay on your machine, in the `photos` and `db` Docker volumes. Back up both.
+- Each photo passes through Telegram, and goes to OpenRouter to be read. OpenRouter is asked to use only providers that do not keep or train on it.
+- Only the Telegram IDs you list can use the bot, and each person sees only their own receipts.
+- Deleting a receipt deletes its photo from your machine. The copy in your Telegram chat stays until you delete it there.
+
+## How it works
+
+| Part | Job |
+|---|---|
+| `keepslip:bot` | Listens to Telegram, stores the photo, handles buttons and answers |
+| `queue:work` | Reads photos in the background and tries again after a passing fault |
+| PostgreSQL | Receipts, and the queue |
+| [`src/`](src) | Turns what the model read into dates and amounts. Plain code, so the same text always gives the same answer |
+
+To use another AI provider, write a class that implements [`ReceiptReader`](src/ReceiptReader.php).
+
+## Develop
+
+Needs PHP 8.3 with `pdo_pgsql` and `pcntl`, and a PostgreSQL database named `keepslip_test`.
 
 ```sh
 composer install
+cp .env.example .env   # set DB_USERNAME and DB_PASSWORD
 composer test
-bin/fetch-samples 30
-bin/make-worn
-export OPENROUTER_API_KEY=...
-bin/benchmark --set=public --model=google/gemini-4-hydrogen
 ```
-
-Answers are saved in `data/runs`, so scoring again is free. A run stops once it has spent `--max-cost` (default $1).
-
-### Test your own receipts
-
-Put each photo (JPEG, PNG or WebP) in `data/mine` with a label of the same name, such as `shop.jpg` and `shop.json`:
-
-```json
-{ "merchant": "Shop name", "date": "2026-12-25", "currency": "MYR", "total": "10.60" }
-```
-
-Then run `bin/benchmark --set=mine --model=...`. `data/` is never committed. Photos go to OpenRouter, which is asked to use only providers that do not keep or train on them.
-
-## Data
-
-Sample receipts come from ICDAR 2019 SROIE, through [zzzDavid/ICDAR-2019-SROIE](https://github.com/zzzDavid/ICDAR-2019-SROIE). They are downloaded, not included here.
 
 ## License
 

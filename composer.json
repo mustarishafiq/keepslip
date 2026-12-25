@@ -1,11 +1,31 @@
 {
     "name": "mustarishafiq/keepslip",
-    "description": "Phase 0: how well can AI models read receipts?",
+    "description": "Snap a receipt. Find it later. Get reminded before the warranty ends.",
     "type": "project",
     "license": "AGPL-3.0-only",
-    "require": { "php": "^8.3", "ext-curl": "*", "ext-mbstring": "*" },
-    "require-dev": { "phpunit/phpunit": "^12.5" },
-    "autoload": { "psr-4": { "Keepslip\\": "src/" } },
-    "autoload-dev": { "psr-4": { "Keepslip\\Tests\\": "tests/" } },
-    "scripts": { "test": "phpunit tests" }
+    "require": {
+        "php": "^8.3",
+        "ext-curl": "*",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
+        "ext-pcntl": "*",
+        "ext-pdo_pgsql": "*",
+        "laravel/framework": "^13.17"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": { "psr-4": { "App\\": "app/", "Keepslip\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Tests\\": "tests/" } },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "test": "@php artisan test"
+    },
+    "config": { "optimize-autoloader": true, "sort-packages": true }
 }

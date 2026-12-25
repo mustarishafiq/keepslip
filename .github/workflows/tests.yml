@@ -1,0 +1,32 @@
+name: Tests
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_DB: keepslip_test, POSTGRES_USER: keepslip, POSTGRES_PASSWORD: keepslip }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env: { DB_HOST: 127.0.0.1, DB_USERNAME: keepslip, DB_PASSWORD: keepslip }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", extensions: "pcntl, pdo_pgsql", coverage: none }
+      - run: composer install --no-interaction
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci/' .env
+      - run: docker compose build
+      - run: docker compose run --rm migrate
+      - run: docker compose run --rm worker php artisan queue:work --stop-when-empty
+      - name: The photo folder can be written to
+        run: docker compose run --rm worker touch storage/app/private/check
+      - name: The bot asks for its token
+        run: docker compose run --rm bot | tee out.txt; grep -q 'Set TELEGRAM_BOT_TOKEN' out.txt

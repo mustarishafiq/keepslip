@@ -26,7 +26,7 @@ $images = array_slice($images, 0, (int) ($options['limit'] ?? 1000), true);
 $images === [] && exit("No labelled receipts in data/$set\n");
 
 // Answers are kept, so scoring again is free.
-$cache = "$data/runs/$set/".str_replace(['/', ':'], '_', $model);
+$cache = "$data/runs/$set/".str_replace(['/', ':'], '_', $model).'-'.OpenRouterReader::version();
 is_dir($cache) || mkdir($cache, 0700, true);
 $answers = [];
 foreach ($images as $id => $path) {

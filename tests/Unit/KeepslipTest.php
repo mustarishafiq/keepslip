@@ -1,6 +1,6 @@
 <?php
 
-namespace Keepslip\Tests;
+namespace Tests\Unit;
 
 use Keepslip\Money;
 use Keepslip\OpenRouterReader;
@@ -24,6 +24,22 @@ final class KeepslipTest extends TestCase
             ['1300.50', 'MYR', 130050], ['9', 'MYR', 900], ['0.5', 'USD', 50], ['-0.02', 'MYR', -2],
             ['1200', 'JPY', 1200], ['1200.00', 'JPY', 1200], ['12.50', 'JPY', null], ['1.234', 'KWD', 1234],
             ['1.234', 'EUR', null], ['1.300,50', 'EUR', null], ['1,300.50', 'USD', null], ['RM5', 'MYR', 500], ['$8.20', 'MYR', 820], ['-RM 0.02', 'MYR', -2], ['5 or 6', 'MYR', null], [null, 'MYR', null],
+        ];
+    }
+
+    #[DataProvider('typed')]
+    public function test_typed_amounts(string $in, ?string $currency, ?string $out): void
+    {
+        $typed = Money::typed($in, $currency);
+        self::assertSame($out, $typed === null ? null : Money::format($typed[1], $typed[0]));
+    }
+
+    public static function typed(): array
+    {
+        return [
+            ['79.99', 'CAD', 'CAD 79.99'], ['sgd 1,300.50', 'CAD', 'SGD 1,300.50'], ['64,90 EUR', null, 'EUR 64.90'], ['48,200', 'JPY', 'JPY 48,200'],
+            ['RM5', 'MYR', 'MYR 5.00'], ['1,234,567.5', 'USD', 'USD 1,234,567.50'], ['5.123', 'KWD', 'KWD 5.123'],
+            ['79.99', null, null], ['0', 'MYR', null], ['-3', 'MYR', null], ['about 5', 'MYR', null], ['', 'MYR', null],
         ];
     }
 

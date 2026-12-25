@@ -45,4 +45,33 @@ final class Money
 
         return $m[1] === '-' ? -$minor : $minor;
     }
+
+    public static function format(int $minor, string $currency): string
+    {
+        $places = self::decimals($currency);
+
+        return $currency.' '.number_format($minor / 10 ** $places, $places);
+    }
+
+    /**
+     * An amount typed by a person, such as "79.99", "SGD 1,300.50" or "64,90".
+     *
+     * @return ?array{string, int} currency and minor units, or null if unclear
+     */
+    public static function typed(string $text, ?string $currency): ?array
+    {
+        $text = trim($text);
+        if (preg_match('/^([A-Za-z]{3})\s*(?=\d)|(?<=\d)\s*([A-Za-z]{3})$/', $text, $m)) {
+            $currency = strtoupper($m[2] ?? $m[1]);
+            $text = trim(str_replace($m[0], '', $text));
+        }
+        $text = match (true) {
+            (bool) preg_match('/\d,\d{3}(,\d{3})*(\.\d+)?$/', $text) => str_replace(',', '', $text),
+            (bool) preg_match('/\d,\d{1,2}$/', $text) => str_replace(',', '.', $text),
+            default => $text,
+        };
+        $minor = $currency === null ? null : self::toMinor($text, $currency);
+
+        return $minor > 0 ? [$currency, $minor] : null;
+    }
 }
