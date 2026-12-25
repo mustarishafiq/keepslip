@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Settings;
 use App\Telegram\Conversation;
 use App\Telegram\Telegram;
 use App\Telegram\TelegramError;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Mockery\MockInterface;
@@ -13,6 +16,8 @@ use Tests\TestCase;
 
 class TelegramTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_the_token_never_appears_in_errors(): void
     {
         Http::fake(fn ($request) => throw new ConnectionException('cURL error 28 for '.$request->url()));
@@ -42,7 +47,7 @@ class TelegramTest extends TestCase
 
     public function test_one_bad_message_does_not_block_the_rest(): void
     {
-        config(['keepslip.telegram_token' => 't', 'keepslip.openrouter_key' => 'k', 'keepslip.allowed_ids' => ['7']]);
+        app(Settings::class)->set('telegram_token', 't');
         Http::fake([
             '*/getMe' => Http::response(['ok' => true, 'result' => ['username' => 'keepslip_bot']]),
             '*/getUpdates' => Http::sequence()->push(['ok' => true, 'result' => [
@@ -53,14 +58,23 @@ class TelegramTest extends TestCase
         $this->mock(Conversation::class, fn (MockInterface $mock) => $mock->shouldReceive('handle')->twice()
             ->andReturnUsing(fn (array $update) => $update['update_id'] === 10 ? throw new \RuntimeException('broken') : null));
 
-        $this->artisan('keepslip:bot --once')->expectsOutput('Listening as @keepslip_bot')->assertSuccessful();
+        $this->artisan('keepslip:bot --once')->assertSuccessful();
+        self::assertSame(['ok' => true, 'text' => 'Listening'], Cache::get('bot_status'));
+        self::assertSame('keepslip_bot', app(Settings::class)->get('bot_username'));
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/getUpdates') && $request['offset'] === 12);
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/sendMessage') && str_contains($request['text'], 'try that again'));
     }
 
-    public function test_it_says_what_is_missing(): void
+    public function test_the_settings_page_is_told_what_is_wrong(): void
     {
-        config(['keepslip.telegram_token' => '']);
-        $this->artisan('keepslip:bot')->expectsOutput('Set TELEGRAM_BOT_TOKEN in .env first.')->assertFailed();
+        $this->artisan('keepslip:bot --once')->assertSuccessful();
+        self::assertSame('Waiting for a bot token.', Cache::get('bot_status')['text']);
+
+        app(Settings::class)->set('telegram_token', 't');
+        app(Settings::class)->set('bot_username', 'b');
+        Http::fake(['*' => Http::response(['ok' => false, 'description' => 'Conflict'], 409)]);
+        $this->artisan('keepslip:bot --once')->assertSuccessful();
+        self::assertFalse(Cache::get('bot_status')['ok']);
+        self::assertStringContainsString('Another program', Cache::get('bot_status')['text']);
     }
 }

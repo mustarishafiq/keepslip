@@ -9,6 +9,8 @@ class User extends Model
 {
     protected $guarded = [];
 
+    protected $casts = ['allowed' => 'boolean', 'telegram_id' => 'integer'];
+
     /** @return HasMany<Receipt, $this> */
     public function receipts(): HasMany
     {

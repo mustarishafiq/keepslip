@@ -97,7 +97,8 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    // Made by keepslip:install, unless you set your own.
+    'key' => env('APP_KEY') ?: (is_file(storage_path('app/private/app.key')) ? file_get_contents(storage_path('app/private/app.key')) : null),
 
     'previous_keys' => [
         ...array_filter(

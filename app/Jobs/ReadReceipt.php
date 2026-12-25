@@ -6,6 +6,7 @@ use App\Models\Receipt;
 use App\Telegram\Card;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Keepslip\Reading;
@@ -34,6 +35,8 @@ class ReadReceipt implements ShouldQueue
             $answer = $reader->read([Storage::disk('local')->path($this->receipt->photo_path)])[0];
             $this->receipt->increment('read_cost', $answer['cost']);
             if ($answer['error'] !== null) {
+                // Shown on the settings page, where most of these can be put right.
+                Cache::forever('reader_error', Str::limit($answer['error'], 200));
                 $error = new \RuntimeException("Reading receipt {$this->receipt->id}: {$answer['error']}");
                 // A bad key, no credit or a refused request will not mend itself.
                 if (preg_match('/^HTTP 4(?!08|29)/', $answer['error'])) {
@@ -43,6 +46,7 @@ class ReadReceipt implements ShouldQueue
                 }
                 throw $error;
             }
+            Cache::forget('reader_error');
             $this->store($answer['raw']);
         }
         $card->show($this->receipt);

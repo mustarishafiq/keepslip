@@ -1,11 +1,22 @@
 <?php
 
+use App\Http\Middleware\PageHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
+use Inertia\Middleware as Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(health: '/up')
-    ->withMiddleware(function (Middleware $middleware): void {})
-    ->withExceptions(function (Exceptions $exceptions): void {})
+    ->withRouting(web: __DIR__.'/../routes/web.php', health: '/up')
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [PageHeaders::class, Inertia::class]);
+        // Only believed about https. The address is not, or a visitor could dodge the login limit.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(fn (ThrottleRequestsException $e) => back()->withErrors(
+            array_fill_keys(['password', 'current'], 'Too many tries. Wait a minute, then try again.')));
+    })
     ->create();

@@ -6,3 +6,6 @@
 /storage/*.key
 # Receipts and model answers hold personal data. Never commit them.
 /data/
+/node_modules/
+/public/build/
+/public/hot

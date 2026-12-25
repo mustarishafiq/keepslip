@@ -5,6 +5,7 @@ namespace App\Telegram;
 use App\Jobs\ReadReceipt;
 use App\Models\Receipt;
 use App\Models\User;
+use App\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -26,7 +27,7 @@ class Conversation
         'cover' => 'When does the warranty end? For example: 3 April 2028',
     ];
 
-    public function __construct(private readonly Telegram $telegram, private readonly Card $card) {}
+    public function __construct(private readonly Telegram $telegram, private readonly Card $card, private readonly Settings $settings) {}
 
     /** @param array<string, mixed> $update */
     public function handle(array $update): void
@@ -37,14 +38,14 @@ class Conversation
         if ($from === null || ($message['chat']['type'] ?? null) !== 'private') {
             return;
         }
-        if (! in_array((string) $from['id'], config('keepslip.allowed_ids'), true)) {
+        $user = User::firstWhere(['telegram_id' => $from['id'], 'allowed' => true]) ?? $this->join($from, $message['text'] ?? '');
+        if ($user === null) {
             if ($press === null) {
-                $this->telegram->send($from['id'], "This bot is private. Your Telegram ID is <code>{$from['id']}</code>. Give it to the person who runs this bot to get access.");
+                $this->telegram->send($from['id'], 'This bot is private. To use it, ask its owner for an invite link.');
             }
 
             return;
         }
-        $user = User::updateOrCreate(['telegram_id' => $from['id']], ['name' => Str::limit($from['first_name'] ?? 'You', 200, '')]);
 
         match (true) {
             $press !== null => $this->pressed($user, $press),
@@ -53,6 +54,20 @@ class Conversation
             isset($message['text']) => $this->typed($user, trim($message['text'])),
             default => $this->help($user),
         };
+    }
+
+    /**
+     * Opening an invite link sends "/start" and the code from the link.
+     *
+     * @param  array<string, mixed>  $from
+     */
+    private function join(array $from, string $text): ?User
+    {
+        if (! str_starts_with($text, '/start ') || ! $this->settings->useInvite(trim(substr($text, 7)))) {
+            return null;
+        }
+
+        return User::updateOrCreate(['telegram_id' => $from['id']], ['name' => Str::limit($from['first_name'] ?? 'Someone', 200, ''), 'allowed' => true]);
     }
 
     /** @param array<string, mixed> $file */

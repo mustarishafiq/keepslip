@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Jobs\ReadReceipt;
 use App\Models\Receipt;
+use App\Models\User;
+use App\Settings;
 use App\Telegram\Card;
 use App\Telegram\Conversation;
 use App\Telegram\Telegram;
@@ -29,7 +31,8 @@ class CaptureTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         $this->travelTo('2026-12-25 12:00:00');
-        config(['keepslip.allowed_ids' => ['7', '8']]);
+        User::create(['telegram_id' => 7, 'name' => 'Sam', 'allowed' => true]);
+        User::create(['telegram_id' => 8, 'name' => 'Kim', 'allowed' => true]);
         $this->telegram = new FakeTelegram;
         $this->app->instance(Telegram::class, $this->telegram);
         $this->reads(['merchant' => 'Luma Home', 'company' => 'LUMA HOME INC', 'country' => 'CA', 'currency' => 'CAD', 'date_printed' => '03/04/2026 14:22', 'total' => '79.99',
@@ -166,10 +169,37 @@ class CaptureTest extends TestCase
     public function test_strangers_and_groups_are_turned_away(): void
     {
         $this->update(['message' => ['message_id' => 1, 'from' => ['id' => 99], 'chat' => ['id' => 99, 'type' => 'private'], 'photo' => [['file_id' => 'one']]]]);
-        self::assertStringContainsString('Your Telegram ID is <code>99</code>', $this->telegram->last());
+        self::assertStringContainsString('ask its owner for an invite link', $this->telegram->last());
         $this->update(['message' => ['message_id' => 1, 'from' => ['id' => 7], 'chat' => ['id' => -5, 'type' => 'group'], 'text' => 'hi']]);
         self::assertCount(1, $this->telegram->chat);
-        $this->assertDatabaseEmpty('users');
+        $this->assertDatabaseCount('users', 2);
+    }
+
+    public function test_an_invite_link_lets_one_person_in_once(): void
+    {
+        $settings = $this->app->make(Settings::class);
+        $settings->newInvite();
+        $code = $settings->invite();
+        $start = fn (int $id, string $code) => $this->update(['message' => ['message_id' => 1, 'from' => ['id' => $id, 'first_name' => 'Ana'], 'chat' => ['id' => $id, 'type' => 'private'], 'text' => "/start $code"]]);
+
+        $start(50, 'wrong');
+        $start(50, '');
+        self::assertFalse(User::where('telegram_id', 50)->exists());
+        $start(51, $code);
+        self::assertTrue(User::firstWhere('telegram_id', 51)->allowed);
+        self::assertStringStartsWith('Send me a photo', $this->telegram->last());
+        $start(52, $code);
+        self::assertFalse(User::where('telegram_id', 52)->exists());
+
+        $settings->newInvite();
+        $code = $settings->invite();
+        $this->travel(61)->minutes();
+        $start(53, $code);
+        self::assertFalse(User::where('telegram_id', 53)->exists());
+
+        User::where('telegram_id', 51)->update(['allowed' => false]);
+        $start(51, '');
+        self::assertStringContainsString('private', $this->telegram->last());
     }
 
     public function test_files_that_are_not_photos_are_refused(): void

@@ -22,11 +22,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env && sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=ci/' .env
-      - run: docker compose build
-      - run: docker compose run --rm migrate
-      - run: docker compose run --rm worker php artisan queue:work --stop-when-empty
-      - name: The photo folder can be written to
-        run: docker compose run --rm worker touch storage/app/private/check
-      - name: The bot asks for its token
-        run: docker compose run --rm bot | tee out.txt; grep -q 'Set TELEGRAM_BOT_TOKEN' out.txt
+      - run: docker compose up -d --build
+      - name: The page opens on the setup screen, with its script
+        run: |
+          for i in $(seq 30); do curl -fsS localhost:8080/up >/dev/null && break; sleep 1; done
+          curl -fsSL localhost:8080/ | tee page.html
+          grep -q '"isNew":true' page.html
+          curl -fsS -o /dev/null "localhost:8080$(grep -o '/build/assets/app-[^"]*\.js' page.html | head -1)"
+      - name: The bot waits for a token and the photo folder can be written to
+        run: |
+          docker compose logs bot | grep 'Waiting for a bot token'
+          docker compose exec -T worker touch storage/app/private/check
+          test "$(docker compose ps --status running -q | wc -l)" = 4
+      - if: failure()
+        run: docker compose logs

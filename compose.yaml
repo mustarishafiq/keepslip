@@ -3,8 +3,15 @@ x-app: &app
   image: keepslip
   init: true
   restart: unless-stopped
-  env_file: .env
-  environment: { DB_HOST: db }
+  environment:
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_DATABASE: &database ${DB_DATABASE:-keepslip}
+    DB_USERNAME: &username ${DB_USERNAME:-keepslip}
+    # The database can only be reached by the services in this file.
+    DB_PASSWORD: &password ${DB_PASSWORD:-keepslip}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
   volumes: ["photos:/app/storage/app/private"]
 
 services:
@@ -12,32 +19,37 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_DATABASE}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: *database
+      POSTGRES_USER: *username
+      POSTGRES_PASSWORD: *password
     volumes: ["db:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
       retries: 20
 
-  migrate:
+  install:
     <<: *app
     restart: "no"
-    command: php artisan migrate --force
+    command: php artisan keepslip:install
     depends_on: { db: { condition: service_healthy } }
+
+  app:
+    <<: *app
+    ports: ["${KEEPSLIP_ADDRESS:-127.0.0.1}:${KEEPSLIP_PORT:-8080}:8080"]
+    depends_on: { install: { condition: service_completed_successfully } }
 
   bot:
     <<: *app
     command: php artisan keepslip:bot
-    stop_grace_period: 35s
-    depends_on: { migrate: { condition: service_completed_successfully } }
+    stop_grace_period: 25s
+    depends_on: { install: { condition: service_completed_successfully } }
 
   worker:
     <<: *app
     command: php artisan queue:work --timeout=150 --max-time=3600
     stop_grace_period: 160s
-    depends_on: { migrate: { condition: service_completed_successfully } }
+    depends_on: { install: { condition: service_completed_successfully } }
 
 volumes:
   db:

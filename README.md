@@ -17,32 +17,48 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 
 ## Run it
 
-You need [Docker](https://docs.docker.com/get-docker/), a Telegram bot token from [@BotFather](https://t.me/BotFather), and an [OpenRouter](https://openrouter.ai) key with a spending limit. Reading a receipt cost about $0.01 to $0.02 in [our test](docs/reading-test.md).
+You need [Docker](https://docs.docker.com/get-docker/) with Compose.
 
 ```sh
 git clone https://github.com/mustarishafiq/keepslip && cd keepslip
-cp .env.example .env
+docker compose up -d --build
 ```
 
-1. In `.env`, fill in `TELEGRAM_BOT_TOKEN`, `OPENROUTER_API_KEY` and `DB_PASSWORD` (any long password).
-2. Run `docker compose up -d --build`.
-3. Send your bot a message. It replies with your Telegram ID.
-4. Put that ID in `TELEGRAM_ALLOWED_IDS` and run `docker compose up -d` again.
-5. Send a photo of a receipt.
+Open <http://localhost:8080> and choose a password. The page then takes you through three steps:
 
-The bot asks Telegram for messages, so it works at home without a domain or open ports. If something is wrong, look at `docker compose logs bot worker`.
+1. **Connect a bot.** Make one with [@BotFather](https://t.me/BotFather) and paste its reply.
+2. **Add an [OpenRouter](https://openrouter.ai) key** with a spending limit. Reading a receipt cost about $0.01 to $0.02 in [our test](docs/reading-test.md).
+3. **Link your Telegram** by scanning a code. You can invite other people the same way.
+
+Then send the bot a photo of a receipt. There are no settings files to edit.
+
+The bot asks Telegram for messages, so it works at home without a domain or open ports. If something is wrong, the page says what. For more, see `docker compose logs`.
+
+### On a server, or from another device
+
+The page only opens on the computer that runs it. To reach it from elsewhere, put a reverse proxy with HTTPS in front of port 8080. Choose the password first: whoever opens the page first gets to choose it.
+
+To use another port, start with `KEEPSLIP_PORT=9000 docker compose up -d`.
+
+### Update
+
+```sh
+git pull && docker compose up -d --build
+```
 
 ## Your data
 
-- Photos and details stay on your machine, in the `photos` and `db` Docker volumes. Back up both.
+- Photos and details stay on your machine, in the `photos` and `db` Docker volumes. Back up both together: the key that decrypts your settings is in `photos`.
 - Each photo passes through Telegram, and goes to OpenRouter to be read. OpenRouter is asked to use only providers that do not keep or train on it.
-- Only the Telegram IDs you list can use the bot, and each person sees only their own receipts.
+- The bot token and OpenRouter key are stored encrypted and never shown again.
+- Only people you invite can use the bot, and each person sees only their own receipts.
 - Deleting a receipt deletes its photo from your machine. The copy in your Telegram chat stays until you delete it there.
 
 ## How it works
 
 | Part | Job |
 |---|---|
+| Web page | Setup and settings |
 | `keepslip:bot` | Listens to Telegram, stores the photo, handles buttons and answers |
 | `queue:work` | Reads photos in the background and tries again after a passing fault |
 | PostgreSQL | Receipts, and the queue |
@@ -52,12 +68,21 @@ To use another AI provider, write a class that implements [`ReceiptReader`](src/
 
 ## Develop
 
-Needs PHP 8.3 with `pdo_pgsql` and `pcntl`, and a PostgreSQL database named `keepslip_test`.
+Needs PHP 8.3 with `pdo_pgsql` and `pcntl`, Node 22, and PostgreSQL databases named `keepslip` and `keepslip_test`.
 
 ```sh
 composer install
 cp .env.example .env   # set DB_USERNAME and DB_PASSWORD
+npm ci && npm run build
 composer test
+php artisan keepslip:install && php artisan serve
+```
+
+In two more terminals, run the bot and the reader:
+
+```sh
+php artisan keepslip:bot
+php artisan queue:work --timeout=150
 ```
 
 ## License

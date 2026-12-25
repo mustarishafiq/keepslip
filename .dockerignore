@@ -5,3 +5,5 @@ vendor
 tests
 storage/app/private/*
 storage/logs/*
+node_modules
+public/build
