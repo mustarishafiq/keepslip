@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Copies data/public to data/worn as tilted, faded, blurred and shadowed photos. Needs Pillow."""
+import random, shutil
+from pathlib import Path
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+
+data = Path(__file__).resolve().parent.parent / "data"
+out = data / "worn"
+out.mkdir(mode=0o700, exist_ok=True)
+for path in sorted((data / "public").glob("*.jpg")):
+    rng = random.Random(path.stem)
+    img = Image.open(path).convert("L")
+    img.thumbnail((1600, 1600))
+    # Fade: black ink becomes light grey, as on old thermal paper.
+    ink = rng.randint(150, 195)
+    img = ImageOps.colorize(img, black=(ink, ink, ink + 8), white=(236, 232, 222))
+    img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.6, 1.1)))
+    img = img.rotate(rng.uniform(-7, 7), expand=True, fillcolor=(120, 100, 80), resample=Image.BICUBIC)
+    # A soft shadow across one side.
+    shade = Image.linear_gradient("L").rotate(rng.choice([0, 90, 180, 270])).resize(img.size)
+    img = Image.composite(img, ImageEnhance.Brightness(img).enhance(0.55), shade)
+    noise = Image.effect_noise(img.size, 22).convert("RGB")
+    img = Image.blend(img, noise, 0.08)
+    img.save(out / path.name, quality=45)
+    shutil.copy(path.with_suffix(".json"), out)
+print(len(list(out.glob("*.jpg"))), "receipts in data/worn")

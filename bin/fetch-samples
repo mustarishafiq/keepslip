@@ -1,0 +1,58 @@
+#!/usr/bin/env php
+<?php
+// Downloads a fixed random sample of labelled receipts (ICDAR 2019 SROIE) into data/public.
+require __DIR__.'/../vendor/autoload.php';
+
+use Keepslip\ReceiptDate;
+
+$count = (int) ($argv[1] ?? 30);
+$base = 'https://raw.githubusercontent.com/zzzDavid/ICDAR-2019-SROIE/master/data';
+$dir = __DIR__.'/../data/public';
+is_dir($dir) || mkdir($dir, 0700, true);
+
+// Labels that give a figure other than the amount payable. Checked by eye against the image.
+$corrections = [
+    '296' => '3.90', // label had the subtotal before the coupon
+    '316' => '1.40', // label had the total before rounding
+    '420' => '2.30', // label had the total before rounding
+];
+
+$ids = range(0, 625);
+$ids = (new Random\Randomizer(new Random\Engine\Mt19937(2026)))->shuffleArray($ids);
+$get = static function (string $url): ?string {
+    $handle = curl_init($url);
+    curl_setopt_array($handle, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FAILONERROR => true, CURLOPT_TIMEOUT => 30]);
+    $body = curl_exec($handle);
+
+    return is_string($body) ? $body : null;
+};
+
+$saved = 0;
+foreach ($ids as $id) {
+    if ($saved === $count) {
+        break;
+    }
+    $name = sprintf('%03d', $id);
+    $key = json_decode($get("$base/key/$name.json") ?? '', true);
+    // Every receipt in this set is Malaysian, so dates are day first.
+    $date = ReceiptDate::parse($key['date'] ?? null, 'MY')->iso;
+    $total = preg_replace('/^(RM|MYR|\$)\s*|,/i', '', trim($key['total'] ?? ''));
+    $total = $corrections[$name] ?? $total;
+    if (! $date || ! preg_match('/^\d+\.\d{2}$/', $total) || empty($key['company'])) {
+        echo "skip $name: label incomplete\n";
+
+        continue;
+    }
+    $image = $get("$base/img/$name.jpg");
+    if ($image === null) {
+        echo "skip $name: image missing\n";
+
+        continue;
+    }
+    file_put_contents("$dir/$name.jpg", $image);
+    file_put_contents("$dir/$name.json", json_encode([
+        'merchant' => $key['company'], 'date' => $date, 'currency' => 'MYR', 'total' => $total,
+    ], JSON_PRETTY_PRINT));
+    $saved++;
+}
+echo "$saved receipts in data/public\n";

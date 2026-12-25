@@ -1,0 +1,5 @@
+/vendor/
+/.phpunit.cache/
+.env
+# Receipts and model answers hold personal data. Never commit them.
+/data/

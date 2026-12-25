@@ -1,0 +1,95 @@
+#!/usr/bin/env php
+<?php
+// Usage: bin/benchmark --set=public --model=vendor/name [--limit=30] [--max-cost=1.00]
+require __DIR__.'/../vendor/autoload.php';
+
+use Keepslip\OpenRouterReader;
+use Keepslip\Reading;
+use Keepslip\Scorer;
+
+$options = getopt('', ['set:', 'model:', 'limit:', 'max-cost:']);
+$set = basename($options['set'] ?? 'public');
+$model = $options['model'] ?? exit("Add --model=vendor/name\n");
+$maxCost = (float) ($options['max-cost'] ?? 1.0);
+$data = __DIR__.'/../data';
+
+$images = [];
+foreach (glob("$data/$set/*.{jpg,jpeg,png,webp}", GLOB_BRACE) ?: [] as $path) {
+    $label = preg_replace('/\.\w+$/', '.json', $path);
+    if (is_file($label)) {
+        $images[pathinfo($path, PATHINFO_FILENAME)] = $path;
+    } else {
+        echo 'skip '.basename($path).": no matching .json label\n";
+    }
+}
+$images = array_slice($images, 0, (int) ($options['limit'] ?? 1000), true);
+$images === [] && exit("No labelled receipts in data/$set\n");
+
+// Answers are kept, so scoring again is free.
+$cache = "$data/runs/$set/".str_replace(['/', ':'], '_', $model);
+is_dir($cache) || mkdir($cache, 0700, true);
+$answers = [];
+foreach ($images as $id => $path) {
+    if (is_file("$cache/$id.json")) {
+        $answers[$id] = json_decode((string) file_get_contents("$cache/$id.json"), true);
+    }
+}
+$reader = new OpenRouterReader($model, getenv('OPENROUTER_API_KEY') ?: 'injected-by-proxy');
+$spent = 0.0;
+foreach (array_chunk(array_diff_key($images, $answers), 5, true) as $chunk) {
+    if ($spent >= $maxCost) {
+        echo "Stopped: reached --max-cost\n";
+        break;
+    }
+    foreach ($reader->read($chunk) as $id => $answer) {
+        $spent += $answer['cost'];
+        $answers[$id] = $answer;
+        if ($answer['error'] === null) {
+            file_put_contents("$cache/$id.json", json_encode($answer, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        }
+    }
+}
+
+$right = ['merchant' => 0, 'date' => 0, 'currency' => 0, 'total' => 0];
+$read = $failed = $clean = $cleanRight = $flagged = $flaggedWrong = 0;
+$cost = $seconds = 0.0;
+foreach ($answers as $id => $answer) {
+    if ($answer['raw'] === null) {
+        $failed++;
+        echo "FAILED $id: {$answer['error']}\n";
+
+        continue;
+    }
+    $read++;
+    $cost += $answer['cost'];
+    $seconds += $answer['seconds'];
+    $truth = json_decode((string) file_get_contents((string) preg_replace('/\.\w+$/', '.json', $images[$id])), true);
+    $reading = Reading::fromModel($answer['raw'], date('Y-m-d'));
+    $score = Scorer::score($reading, $truth);
+    foreach ($score as $field => $ok) {
+        $right[$field] += (int) $ok;
+    }
+    $allRight = $score['date'] && $score['currency'] && $score['total'];
+    if ($reading->flags === []) {
+        $clean++;
+        $cleanRight += (int) $allRight;
+    } else {
+        $flagged++;
+        $flaggedWrong += (int) ! $allRight;
+    }
+    foreach (array_keys($score, false, true) as $field) {
+        printf("%s %-8s read %s, label %s%s\n", $id, $field, json_encode($reading->$field, JSON_UNESCAPED_UNICODE),
+            json_encode($truth[$field], JSON_UNESCAPED_UNICODE), $reading->flags ? ' ['.implode(', ', $reading->flags).']' : ' [NOT FLAGGED]');
+    }
+}
+
+echo "\n$model on $set: $read read, $failed failed\n";
+if ($read > 0) {
+    foreach ($right as $field => $n) {
+        printf("  %-9s %d/%d (%.0f%%)\n", $field, $n, $read, 100 * $n / $read);
+    }
+    printf("  no flags  %d, of which date, currency and total all right: %d\n", $clean, $cleanRight);
+    printf("  flagged   %d, of which really wrong: %d\n", $flagged, $flaggedWrong);
+    printf("  average   $%.5f and %.1f s per receipt\n", $cost / $read, $seconds / $read);
+}
+exit($failed > 0 ? 1 : 0);
