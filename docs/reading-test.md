@@ -15,7 +15,7 @@ Measured before building the app, to decide whether it was worth building.
 | `qwen/qwen4-35b-a3b` | clean | 30/30 | 29 | 28 | 26 | 0 | $0.0004 | 4.4 s |
 | | worn | 29/30 | 25 | 28 | 23 | 1 | $0.0004 | 6.3 s |
 
-"Wrong but not flagged" covers date, currency and total. It is the number that matters most, because nobody is told to look. Measured on 25 December 2026, one run each. The Gemini rows use the current question to the model, which also asks for the registered company name. The other two were measured just before that was added.
+"Wrong but not flagged" covers date, currency and total. It is the number that matters most, because nobody is told to look. Measured on 25 December 2026, one run each. The Gemini rows use a question to the model that also asks for the registered company name. The other two were measured just before that was added. Later the same day the question gained the kind of item. Gemini then read the worn copies again: date, currency and total were still right on all 30, at $0.0130 each. The clean copies were not read again.
 
 **Shop names:** the brand or the company matched the label for 26 of 30 receipts with Gemini. Some labels hold neither in full, such as `CT281 - TEALIVE SHELL KEPONG OTTOGO ENTERPRISE`.
 
