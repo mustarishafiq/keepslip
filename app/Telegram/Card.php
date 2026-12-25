@@ -3,6 +3,7 @@
 namespace App\Telegram;
 
 use App\Models\Receipt;
+use App\Reminders;
 use Keepslip\Money;
 
 /** The one message that shows a receipt. It changes in place as the receipt moves along. */
@@ -47,20 +48,20 @@ class Card
         $date = $receipt->bought_on?->format('j F Y')
             ?? ($receipt->date_options ? e($receipt->date_printed).', unclear' : 'missing');
         $lines = [
-            '<b>'.e($receipt->item ?? 'Receipt').'</b>',
+            '<b>'.e($receipt->label()).'</b>',
             'Shop: '.e($receipt->shop ?? 'missing').($receipt->company && $receipt->company !== $receipt->shop ? ' ('.e($receipt->company).')' : ''),
             'Total: '.($receipt->total === null || $receipt->currency === null ? 'missing' : Money::format($receipt->total, $receipt->currency)),
             "Date: $date",
         ];
         if ($receipt->cover_ends_on) {
-            $lines[] = 'Cover ends: '.$receipt->cover_ends_on->format('j F Y');
+            $lines[] = 'Warranty ends: '.$receipt->cover_ends_on->format('j F Y');
         }
 
         return implode("\n", $lines)."\n\n".implode("\n\n", [...self::notes($receipt), self::question($receipt, $view)]);
     }
 
     /** @return list<string> */
-    private static function notes(Receipt $receipt): array
+    public static function notes(Receipt $receipt): array
     {
         if ($receipt->status !== 'review') {
             return [];
@@ -81,10 +82,21 @@ class Card
             $view === 'delete' => 'Delete this receipt and its photo?',
             $view === 'fix' => 'What needs fixing?',
             $view === 'cover' => 'Saved. How long is the warranty?',
-            $receipt->status === 'saved' => 'Saved.',
+            $receipt->status === 'saved' => 'Saved.'.self::promise($receipt),
             (bool) $receipt->date_options => 'The date could mean two days. Which one is it?',
             ! $receipt->isComplete() => 'Some details are missing. Add them to save this receipt.',
             default => 'Is this right?',
+        };
+    }
+
+    private static function promise(Receipt $receipt): string
+    {
+        $left = $receipt->cover_ends_on ? (int) app(Reminders::class)->today()->diffInDays($receipt->cover_ends_on) : 0;
+
+        return match (true) {
+            $left > 30 => " I'll remind you 30 days and 7 days before the warranty ends.",
+            $left > 7 => " I'll remind you before the warranty ends.",
+            default => '',
         };
     }
 

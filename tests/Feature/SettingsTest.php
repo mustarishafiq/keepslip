@@ -32,7 +32,7 @@ class SettingsTest extends TestCase
         $this->get('/')->assertRedirect('/setup');
         $this->post('/setup', ['password' => 'short'])->assertSessionHasErrors('password');
         $this->post('/setup', ['password' => 'long enough one'])->assertRedirect('/');
-        $this->get('/')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->get('/settings')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
 
         $this->flushSession();
         $this->get('/')->assertRedirect('/login');
@@ -40,14 +40,14 @@ class SettingsTest extends TestCase
         $this->post('/setup', ['password' => 'somebody else 1'])->assertRedirect('/login');
         $this->post('/login', ['password' => 'somebody else 1'])->assertSessionHasErrors('password');
         $this->post('/login', ['password' => 'long enough one'])->assertRedirect('/');
-        $this->get('/')->assertOk();
+        $this->get('/settings')->assertOk();
     }
 
     public function test_every_change_needs_the_password(): void
     {
         $this->settings->set('password', password_hash('long enough one', PASSWORD_BCRYPT, ['cost' => 4]));
         $user = User::create(['telegram_id' => 1, 'name' => 'Sam', 'allowed' => true]);
-        foreach ([['put', '/telegram'], ['put', '/reader'], ['post', '/invite'], ['delete', "/people/$user->id"], ['put', '/password'], ['post', '/logout']] as [$method, $url]) {
+        foreach ([['put', '/telegram'], ['put', '/reader'], ['post', '/invite'], ['delete', "/people/$user->id"], ['put', '/password'], ['put', '/reminders'], ['get', '/'], ['get', '/receipts'], ['post', '/receipts'], ['get', '/receipts/1/photo'], ['put', '/receipts/1'], ['delete', '/receipts/1'], ['post', '/logout']] as [$method, $url]) {
             $this->$method($url)->assertRedirect('/login');
         }
         self::assertTrue($user->refresh()->allowed);
@@ -68,8 +68,8 @@ class SettingsTest extends TestCase
         $other = session()->all();
         $this->put('/password', ['current' => 'wrong', 'password' => 'another long one'])->assertSessionHasErrors('current');
         $this->put('/password', ['current' => 'long enough one', 'password' => 'another long one'])->assertSessionHasNoErrors();
-        $this->get('/')->assertOk();
-        $this->flushSession()->withSession(['owner' => $other['owner']])->get('/')->assertRedirect('/login');
+        $this->get('/settings')->assertOk();
+        $this->flushSession()->withSession(['owner' => $other['owner']])->get('/settings')->assertRedirect('/login');
     }
 
     public function test_connecting_a_bot(): void
@@ -86,10 +86,10 @@ class SettingsTest extends TestCase
         $this->put('/telegram', ['token' => "Done! Use this token to access the HTTP API:\n".self::TOKEN."\nKeep your token secure"])->assertSessionHasNoErrors();
         self::assertSame(self::TOKEN, $this->settings->get('telegram_token'));
         self::assertStringNotContainsString('AAabc', DB::table('settings')->where('name', 'telegram_token')->value('value'));
-        $this->get('/')->assertDontSee('AAabc')->assertInertia(fn (Page $page) => $page->where('bot.connected', true)->where('bot.username', 'my_receipts_bot'));
+        $this->get('/settings')->assertDontSee('AAabc')->assertInertia(fn (Page $page) => $page->where('bot.connected', true)->where('bot.username', 'my_receipts_bot'));
 
         $this->post('/invite');
-        $this->get('/')->assertInertia(fn (Page $page) => $page->where('invite', 'https://t.me/my_receipts_bot?start='.$this->settings->invite()));
+        $this->get('/settings')->assertInertia(fn (Page $page) => $page->where('invite', 'https://t.me/my_receipts_bot?start='.$this->settings->invite()));
     }
 
     public function test_choosing_a_reader(): void
@@ -112,7 +112,7 @@ class SettingsTest extends TestCase
         $this->put('/reader', ['key' => ' good ', 'model' => $gemini])->assertSessionHasNoErrors();
         $this->put('/reader', ['key' => '', 'model' => 'a/sees'])->assertSessionHasNoErrors();
         self::assertSame(['good', 'a/sees'], [$this->settings->get('openrouter_key'), $this->settings->get('model')]);
-        $this->get('/')->assertInertia(fn (Page $page) => $page->where('reader.noLimit', true)->where('reader.model', 'a/sees'));
+        $this->get('/settings')->assertInertia(fn (Page $page) => $page->where('reader.noLimit', true)->where('reader.model', 'a/sees'));
         self::assertEquals(new OpenRouterReader('a/sees', 'good'), $this->app->make(ReceiptReader::class));
     }
 
@@ -124,7 +124,15 @@ class SettingsTest extends TestCase
         $this->delete("/people/$user->id");
         self::assertFalse($user->refresh()->allowed);
         self::assertSame(1, $user->receipts()->count());
-        $this->get('/')->assertInertia(fn (Page $page) => $page->has('people', 0));
+        $this->get('/settings')->assertInertia(fn (Page $page) => $page->has('people', 0));
+    }
+
+    public function test_the_reminder_time_can_be_set(): void
+    {
+        $this->login();
+        $this->put('/reminders', ['timezone' => 'Moon/Base', 'hour' => 9])->assertSessionHasErrors('timezone');
+        $this->put('/reminders', ['timezone' => 'Asia/Kuala_Lumpur', 'hour' => 8])->assertSessionHasNoErrors();
+        self::assertSame(['Asia/Kuala_Lumpur', '8'], [$this->settings->get('timezone'), $this->settings->get('remind_hour')]);
     }
 
     private function login(): void

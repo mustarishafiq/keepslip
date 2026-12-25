@@ -72,7 +72,7 @@ class CaptureTest extends TestCase
 
         $receipt->refresh();
         self::assertSame(['saved', 7999, 'CAD', '2026-04-03', '2028-04-03'], [$receipt->status, $receipt->total, $receipt->currency, $receipt->bought_on->toDateString(), $receipt->cover_ends_on->toDateString()]);
-        self::assertStringContainsString('Cover ends: 3 April 2028', $this->telegram->last());
+        self::assertStringContainsString("Warranty ends: 3 April 2028\n\nSaved. I'll remind you 30 days and 7 days before", $this->telegram->last());
         self::assertCount(1, $this->telegram->chat, 'one card, changed in place');
     }
 
@@ -186,10 +186,16 @@ class CaptureTest extends TestCase
         $start(50, '');
         self::assertFalse(User::where('telegram_id', 50)->exists());
         $start(51, $code);
-        self::assertTrue(User::firstWhere('telegram_id', 51)->allowed);
+        $ana = User::firstWhere('telegram_id', 51);
+        self::assertTrue($ana->allowed);
+        self::assertSame($ana->id, $settings->owner()->id, 'the first to link is the owner');
         self::assertStringStartsWith('Send me a photo', $this->telegram->last());
         $start(52, $code);
         self::assertFalse(User::where('telegram_id', 52)->exists());
+
+        $settings->newInvite();
+        $start(54, $settings->invite());
+        self::assertSame($ana->id, $settings->owner()->id);
 
         $settings->newInvite();
         $code = $settings->invite();

@@ -18,6 +18,7 @@ COPY --from=page /app/public/build public/build
 RUN composer dump-autoload --no-dev --optimize \
     && mkdir -p storage/app/private \
     && chown -R www-data:www-data storage bootstrap/cache /data /config
+RUN printf "upload_max_filesize=11M\npost_max_size=12M\n" > "$PHP_INI_DIR/conf.d/keepslip.ini"
 ENV SERVER_NAME=:8080 LOG_CHANNEL=stderr
 USER www-data
 HEALTHCHECK NONE

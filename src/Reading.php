@@ -5,6 +5,8 @@ namespace Keepslip;
 /** One receipt as read by a model, after the values have been checked. */
 final class Reading
 {
+    public const CATEGORIES = ['electronics', 'appliances', 'home', 'clothing', 'health', 'books', 'groceries', 'eating out', 'tools', 'transport', 'other'];
+
     /** @param list<string> $flags reasons a person should look at it */
     private function __construct(
         public readonly ?string $merchant,
@@ -19,6 +21,7 @@ final class Reading
         public readonly ?string $datePrinted,
         /** @var list<string> */
         public readonly array $dateOptions,
+        public readonly ?string $category,
     ) {}
 
     /** @param array<string, mixed> $raw */
@@ -64,7 +67,8 @@ final class Reading
         }
 
         return new self($merchant, $date->iso, $currency, $total, $flags, $currencyAssumed,
-            $text('company'), $country, self::mainItem($raw, $currency), $text('date_printed'), $date->options);
+            $text('company'), $country, self::mainItem($raw, $currency), $text('date_printed'), $date->options,
+            in_array($raw['category'] ?? null, self::CATEGORIES, true) ? $raw['category'] : null);
     }
 
     /**

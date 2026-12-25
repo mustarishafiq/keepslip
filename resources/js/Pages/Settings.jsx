@@ -3,10 +3,12 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import Dialog from '../Dialog'
 import Field from '../Field'
+import Shell from '../Shell'
 
 const icons = {
     bot: ['#d8e4ff', <><path d="M6 22L42 7l-6 34-12-9-6 7-2-12z" fill="#2257e7" /><path d="M16 27l20-15-12 20z" fill="#cfe0ff" /></>],
     reader: ['#ffe8d2', <><path d="M12 5h24v38l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff" /><path d="M18 14h12M18 21h12M18 28h7" stroke="#1b2b4f" strokeWidth="3" strokeLinecap="round" /><circle cx="33" cy="31" r="7" fill="#cfe0ff" stroke="#ff8a3d" strokeWidth="3.500" /><path d="M38 36l5 5" stroke="#ff8a3d" strokeWidth="4" strokeLinecap="round" /></>],
+    reminders: ['#fdeec4', <><path d="M24 6a13 13 0 0 1 13 13v11l5 6H6l5-6V19A13 13 0 0 1 24 6z" fill="#f2b705" /><path d="M17 20a7 7 0 0 1 5-7" stroke="#fff3c2" strokeWidth="3" strokeLinecap="round" /><path d="M18 39h12a6 6 0 0 1-12 0z" fill="#1b2b4f" /></>],
     people: ['#d5f3ee', <><circle cx="18" cy="16" r="8" fill="#12a594" /><path d="M4 40c0-9 6-14 14-14s14 5 14 14z" fill="#12a594" /><circle cx="34" cy="19" r="6" fill="#1b2b4f" /><path d="M34 28c6 0 10 4 10 12h-9c0-5-1-9-4-11z" fill="#1b2b4f" /></>],
 }
 
@@ -14,30 +16,29 @@ function Tile({ kind }) {
     return <span className="tile" style={{ background: icons[kind][0] }}><svg viewBox="0 0 48 48" fill="none" aria-hidden="true">{icons[kind][1]}</svg></span>
 }
 
-export default function Settings({ bot, reader, models, people, invite }) {
+export default function Settings({ bot, reader, models, people, ownerId, reminders, invite }) {
     const [open, setOpen] = useState(null)
     const close = () => setOpen(null)
-    usePoll(4000, { only: ['bot', 'reader', 'people', 'invite'] })
+    usePoll(4000, { only: ['bot', 'reader', 'people', 'ownerId', 'invite'] })
 
-    const left = [bot.connected, reader.connected, people.length > 0].filter((done) => !done).length
+    const left = [bot.connected, reader.connected, ownerId !== null].filter((done) => !done).length
+    useEffect(() => {
+        // A first guess, so reminders come at a sensible hour without asking.
+        if (!reminders.timezone) router.put('/reminders', { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, hour: reminders.hour }, { preserveScroll: true, preserveState: true })
+    }, [])
+    const Frame = left ? SetupFrame : Shell
     const model = models.find((m) => m.id === reader.model)?.name ?? reader.model
 
     return (
         <>
-            <Head title={left ? 'Set up' : 'Settings'} />
-            <header className="bar">
-                <span className="brand"><img src="/icon.svg" alt="" width="36" height="36" />Keepslip</span>
-                <button type="button" className="quiet" onClick={() => router.post('/logout')}>Log out</button>
-            </header>
-            <main className="page">
-                <h1>{left ? 'Set up Keepslip' : 'Settings'}</h1>
-                {left ? <p className="lead">{left === 1 ? 'One step left' : `${left} steps left`} before your first receipt.</p> : bot.status?.ok && !reader.error && (
+        <Frame title={left ? 'Set up Keepslip' : 'Settings'} plain subtitle={left ? `${left === 1 ? 'One step' : `${left} steps`} left before your first receipt.` : null}>
+            <div className="settings">
+                {!left && bot.status?.ok && !reader.error && (
                     <section className="ready">
                         <div><h2>Ready for receipts</h2><p>Send a photo of a receipt to @{bot.username}.</p></div>
                         <a className="button" href={`https://t.me/${bot.username}`} target="_blank" rel="noreferrer">Open Telegram</a>
                     </section>
                 )}
-
                 <ul className="cards">
                     <li>
                         <Tile kind="bot" />
@@ -63,37 +64,62 @@ export default function Settings({ bot, reader, models, people, invite }) {
                         <Tile kind="people" />
                         <div className="about">
                             <h2>People</h2>
-                            {people.length === 0 && <p>{bot.connected ? 'Link your own Telegram, so the bot knows it’s you.' : 'Connect the bot first, then link your Telegram.'}</p>}
-                            {people.length > 0 && <p>Each person sees only their own receipts.</p>}
+                            {ownerId === null && <p>{bot.connected ? 'Link your own Telegram, so the bot knows it’s you.' : 'Connect the bot first, then link your Telegram.'}</p>}
+                            {ownerId !== null && <p>Each person sees only their own receipts. This page shows yours.</p>}
                         </div>
-                        <button type="button" className={people.length || !bot.connected ? 'second' : 'primary'} disabled={!bot.username}
-                            onClick={() => { router.post('/invite', {}, { preserveScroll: true }); setOpen('invite') }}>{people.length ? 'Invite someone' : 'Link my Telegram'}</button>
+                        <button type="button" className={ownerId !== null || !bot.connected ? 'second' : 'primary'} disabled={!bot.username}
+                            onClick={() => { router.post('/invite', {}, { preserveScroll: true }); setOpen('invite') }}>{ownerId !== null ? 'Invite someone' : 'Link my Telegram'}</button>
                         {people.length > 0 && (
                             <ul className="people">
                                 {people.map((p) => (
-                                    <li key={p.id}><span><b>{p.name}</b><small>ID {p.telegram_id}</small></span>
+                                    <li key={p.id}><span><b>{p.name}{p.id === ownerId && ' (you)'}</b><small>ID {p.telegram_id}</small></span>
                                         <button type="button" className="quiet" aria-label={`Remove ${p.name}`} onClick={() => setOpen(p)}>Remove</button></li>
                                 ))}
                             </ul>
                         )}
                     </li>
+                    {!left && (
+                        <li>
+                            <Tile kind="reminders" />
+                            <div className="about"><h2>Reminders</h2><p>30 days and 7 days before a warranty ends, from {clock(reminders.hour)} in {(reminders.timezone ?? 'UTC').replaceAll('_', ' ')}.</p></div>
+                            <button type="button" className="second" onClick={() => setOpen('reminders')}>Change time</button>
+                        </li>
+                    )}
                 </ul>
-                <button type="button" className="quiet" onClick={() => setOpen('password')}>Change password</button>
-            </main>
+                <div className="account">
+                    <button type="button" className="quiet" onClick={() => setOpen('password')}>Change password</button>
+                    {!left && <button type="button" className="quiet" onClick={() => router.post('/logout')}>Log out</button>}
+                </div>
+            </div>
+        </Frame>
 
             {open === 'bot' && <BotDialog connected={bot.connected} onClose={close} />}
             {open === 'reader' && <ReaderDialog reader={reader} models={models} onClose={close} />}
-            {open === 'invite' && <InviteDialog first={people.length === 0} invite={invite} people={people} onClose={close} />}
+            {open === 'invite' && <InviteDialog first={ownerId === null} invite={invite} people={people} onClose={close} />}
+            {open === 'reminders' && <RemindersDialog reminders={reminders} onClose={close} />}
             {open === 'password' && <PasswordDialog onClose={close} />}
             {open?.id && (
                 <Dialog title={`Remove ${open.name}?`} onClose={close}>
-                    <div className="dialog-body"><p>They can’t use the bot any more. Their receipts are kept, and come back if you invite them again.</p></div>
+                    <div className="dialog-body"><p>{open.id === ownerId ? 'Your receipts are kept, but this page is empty until you link a Telegram account again. Link the same one to get them back.' : 'They can’t use the bot any more. Their receipts are kept, and come back if you invite them again.'}</p></div>
                     <div className="dialog-foot">
                         <button type="button" className="second" onClick={close}>Keep</button>
                         <button type="button" className="danger" onClick={() => router.delete(`/people/${open.id}`, { preserveScroll: true, onSuccess: close })}>Remove</button>
                     </div>
                 </Dialog>
             )}
+        </>
+    )
+}
+
+function SetupFrame({ title, subtitle, children }) {
+    return (
+        <>
+            <Head title={title} />
+            <header className="bar">
+                <span className="brand"><img src="/icon.svg" alt="" width="36" height="36" />Keepslip</span>
+                <button type="button" className="quiet" onClick={() => router.post('/logout')}>Log out</button>
+            </header>
+            <main className="page"><h1>{title}</h1><p className="lead">{subtitle}</p>{children}</main>
         </>
     )
 }
@@ -195,6 +221,24 @@ function PasswordDialog({ onClose }) {
         <FormDialog title="Change password" form={form} url="/password" button="Change password" busy="Saving…" onClose={onClose}>
             <Field label="Current password" secret autoComplete="current-password" value={form.data.current} onChange={(v) => form.setData('current', v)} error={form.errors.current} />
             <Field label="New password" secret autoComplete="new-password" value={form.data.password} onChange={(v) => form.setData('password', v)} error={form.errors.password} hint="At least 10 characters. Other browsers will be logged out." />
+        </FormDialog>
+    )
+}
+
+const clock = (hour) => `${String(hour).padStart(2, '0')}:00`
+
+function RemindersDialog({ reminders, onClose }) {
+    const form = useForm({ timezone: reminders.timezone ?? 'UTC', hour: reminders.hour })
+    const zones = [...new Set([form.data.timezone, 'UTC', ...Intl.supportedValuesOf('timeZone')])].sort()
+
+    return (
+        <FormDialog title="Reminder time" form={form} url="/reminders" button="Save time" busy="Saving…" onClose={onClose}>
+            <div className="field"><label htmlFor="hour">From</label><div className="input"><select id="hour" value={form.data.hour} onChange={(e) => form.setData('hour', Number(e.target.value))}>
+                {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{clock(hour)}</option>)}</select></div></div>
+            <div className="field"><label htmlFor="zone">Time zone</label><div className="input"><select id="zone" value={form.data.timezone} onChange={(e) => form.setData('timezone', e.target.value)}>
+                {zones.map((zone) => <option key={zone} value={zone}>{zone.replaceAll('_', ' ')}</option>)}</select></div>
+                {form.errors.timezone && <p className="error" role="alert">{form.errors.timezone}</p>}</div>
+            <p className="hint">Everyone who uses this bot gets reminders at this time. If this computer is off then, they come when it is back on.</p>
         </FormDialog>
     )
 }

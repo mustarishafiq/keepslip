@@ -51,6 +51,11 @@ services:
     stop_grace_period: 160s
     depends_on: { install: { condition: service_completed_successfully } }
 
+  reminders:
+    <<: *app
+    command: php artisan schedule:work
+    depends_on: { install: { condition: service_completed_successfully } }
+
 volumes:
   db:
   photos:

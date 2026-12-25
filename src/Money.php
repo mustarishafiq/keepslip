@@ -48,9 +48,15 @@ final class Money
 
     public static function format(int $minor, string $currency): string
     {
+        return $currency.' '.self::plain($minor, $currency, ',');
+    }
+
+    /** Without the currency, for a field that has its own place for it. */
+    public static function plain(int $minor, string $currency, string $thousands = ''): string
+    {
         $places = self::decimals($currency);
 
-        return $currency.' '.number_format($minor / 10 ** $places, $places);
+        return number_format($minor / 10 ** $places, $places, '.', $thousands);
     }
 
     /**

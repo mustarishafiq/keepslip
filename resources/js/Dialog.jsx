@@ -1,7 +1,7 @@
 import { useLayoutEffect, useId, useRef } from 'react'
 
 /** A window on a computer, a side panel on a tablet and a bottom panel on a phone (see app.css). */
-export default function Dialog({ title, onClose, children }) {
+export default function Dialog({ title, onClose, wide, children }) {
     const ref = useRef(null)
     const id = useId()
     // showModal keeps focus inside, closes on Esc and gives focus back. It must close before it leaves the page, hence the layout effect.
@@ -12,7 +12,7 @@ export default function Dialog({ title, onClose, children }) {
     }, [])
 
     return (
-        <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose() }}
+        <dialog ref={ref} className={wide ? 'wide' : undefined} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose() }}
             onMouseDown={(e) => e.target === ref.current && onClose()}>
             <div className="dialog">
                 <div className="dialog-head">

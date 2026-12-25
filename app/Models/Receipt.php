@@ -22,6 +22,12 @@ class Receipt extends Model
 
     protected static function booted(): void
     {
+        // A new end date deserves its own reminders.
+        static::updating(function (Receipt $receipt) {
+            if ($receipt->isDirty('cover_ends_on')) {
+                $receipt->reminded = null;
+            }
+        });
         static::deleted(fn (Receipt $receipt) => Storage::disk('local')->delete($receipt->photo_path));
     }
 
@@ -29,6 +35,11 @@ class Receipt extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function label(): string
+    {
+        return $this->item ?? $this->shop ?? 'Receipt';
     }
 
     public function isComplete(): bool

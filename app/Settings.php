@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,6 +31,12 @@ class Settings
     public function forget(string $name): void
     {
         DB::table('settings')->where('name', $name)->delete();
+    }
+
+    /** The person whose receipts the web page shows. */
+    public function owner(): ?User
+    {
+        return User::where('allowed', true)->find((int) $this->get('owner_id'));
     }
 
     /** One link, for one person, for one hour. */

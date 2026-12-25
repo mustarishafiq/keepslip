@@ -17,6 +17,7 @@ final class OpenRouterReader implements ReceiptReader
         - items: each line with its line total (quantity already multiplied).
         - adjustments: only amounts that must be added to the items to reach the total: tax not already
           included in item prices, service charge, rounding, and discounts as negative numbers.
+        - category: what the most expensive item is. Use "other" if none fits.
         - hard_to_read: true if faded, cut off or blurred text affects the date or the total.
 
         Amounts are plain decimals with a dot and no symbol or thousands separator, such as "1300.50".
@@ -123,7 +124,7 @@ final class OpenRouterReader implements ReceiptReader
 
         return $object([
             'merchant' => $text, 'company' => $text, 'country' => $text, 'currency' => $text, 'date_printed' => $text, 'total' => $text,
-            'items' => $lines, 'adjustments' => $lines, 'hard_to_read' => ['type' => 'boolean'],
+            'items' => $lines, 'adjustments' => $lines, 'category' => ['type' => 'string', 'enum' => Reading::CATEGORIES], 'hard_to_read' => ['type' => 'boolean'],
         ]);
     }
 }

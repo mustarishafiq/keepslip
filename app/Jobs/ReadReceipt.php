@@ -49,7 +49,7 @@ class ReadReceipt implements ShouldQueue
             Cache::forget('reader_error');
             $this->store($answer['raw']);
         }
-        $card->show($this->receipt);
+        $this->tell($this->receipt, $card);
     }
 
     public function failed(?\Throwable $e): void
@@ -57,7 +57,15 @@ class ReadReceipt implements ShouldQueue
         $receipt = $this->receipt->fresh();
         if ($receipt?->status === 'reading') {
             $receipt->update(['status' => 'failed']);
-            app(Card::class)->show($receipt);
+            $this->tell($receipt, app(Card::class));
+        }
+    }
+
+    /** A photo added on the web page is checked there, not in Telegram. */
+    private function tell(Receipt $receipt, Card $card): void
+    {
+        if ($receipt->photo_message_id !== null) {
+            $card->show($receipt);
         }
     }
 
@@ -78,6 +86,7 @@ class ReadReceipt implements ShouldQueue
         $this->receipt->update([
             'status' => 'review',
             'item' => $short($reading->item),
+            'category' => $reading->category,
             'shop' => $short($reading->merchant),
             'company' => $short($reading->company),
             'country' => $reading->country,

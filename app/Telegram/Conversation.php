@@ -2,12 +2,12 @@
 
 namespace App\Telegram;
 
+use App\Inbox;
 use App\Jobs\ReadReceipt;
 use App\Models\Receipt;
 use App\Models\User;
 use App\Settings;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Keepslip\Money;
 use Keepslip\ReceiptDate;
@@ -15,10 +15,6 @@ use Keepslip\ReceiptDate;
 /** Decides what to do with each message and button press. */
 class Conversation
 {
-    private const MAX_BYTES = 10 * 1024 * 1024;
-
-    private const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-
     private const QUESTIONS = [
         'item' => 'What did you buy? For example: Desk lamp',
         'shop' => 'What is the shop called?',
@@ -27,7 +23,7 @@ class Conversation
         'cover' => 'When does the warranty end? For example: 3 April 2028',
     ];
 
-    public function __construct(private readonly Telegram $telegram, private readonly Card $card, private readonly Settings $settings) {}
+    public function __construct(private readonly Telegram $telegram, private readonly Card $card, private readonly Settings $settings, private readonly Inbox $inbox) {}
 
     /** @param array<string, mixed> $update */
     public function handle(array $update): void
@@ -67,46 +63,37 @@ class Conversation
             return null;
         }
 
-        return User::updateOrCreate(['telegram_id' => $from['id']], ['name' => Str::limit($from['first_name'] ?? 'Someone', 200, ''), 'allowed' => true]);
+        $user = User::updateOrCreate(['telegram_id' => $from['id']], ['name' => Str::limit($from['first_name'] ?? 'Someone', 200, ''), 'allowed' => true]);
+        if ($this->settings->owner() === null) {
+            $this->settings->set('owner_id', (string) $user->id);
+        }
+
+        return $user;
     }
 
     /** @param array<string, mixed> $file */
     private function photo(User $user, array $message, array $file): void
     {
         $user->ask(null, null);
-        if (($file['file_size'] ?? 0) > self::MAX_BYTES) {
+        if (($file['file_size'] ?? 0) > Inbox::MAX_BYTES) {
             $this->telegram->send($user->telegram_id, 'That file is over 10 MB. Send a smaller photo.');
 
             return;
         }
-        // The type Telegram reports comes from the sender, so look at the bytes instead.
-        $isImage = isset($message['photo']) || isset(self::TYPES[$file['mime_type'] ?? '']);
-        $bytes = $isImage ? $this->telegram->download($file['file_id']) : '';
-        $extension = self::TYPES[(new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes)] ?? null;
-        if ($extension === null) {
+        $isImage = isset($message['photo']) || isset(Inbox::TYPES[$file['mime_type'] ?? '']);
+        $receipt = $isImage ? $this->inbox->keep($user, $this->telegram->download($file['file_id']), $message['message_id']) : null;
+        if ($receipt === null) {
             $this->telegram->send($user->telegram_id, 'I can only read photos in JPEG, PNG or WebP.');
 
             return;
         }
-
-        $hash = hash('sha256', $bytes);
-        $receipt = $user->receipts()->firstWhere('photo_hash', $hash);
-        if ($receipt !== null) {
+        if (! $receipt->wasRecentlyCreated) {
             $receipt->update(['photo_message_id' => $message['message_id']]);
             $this->telegram->send($user->telegram_id, 'You already sent this photo. Here it is.');
-            // A receipt stuck since a crash is picked up again.
-            if ($receipt->status === 'reading' && $receipt->updated_at->lt(now()->subMinutes(10))) {
-                ReadReceipt::dispatch($receipt);
-            }
             $this->card->show($receipt, fresh: true);
 
             return;
         }
-
-        // Keep the original before anything else can go wrong.
-        $path = "receipts/$user->id/".Str::ulid().".$extension";
-        Storage::disk('local')->put($path, $bytes);
-        $receipt = $user->receipts()->create(['photo_path' => $path, 'photo_hash' => $hash, 'photo_message_id' => $message['message_id']]);
         // A failed message must not stop the reading: the finished card is sent later anyway.
         rescue(fn () => $this->card->show($receipt));
         ReadReceipt::dispatch($receipt);

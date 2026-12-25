@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Reminders;
 use App\Settings;
 use App\Telegram\Telegram;
 use App\Telegram\TelegramError;
@@ -24,7 +25,7 @@ class SettingsController
         ['id' => 'mistralai/mistral-5-flash', 'name' => 'Mistral 5 Flash', 'note' => 'Cheaper, but more mistakes on worn receipts. About $0.001 a receipt.'],
     ];
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings, private readonly Reminders $reminders) {}
 
     /** Keys and tokens are never sent to the page, only whether they are set. */
     public function show(): Response
@@ -46,6 +47,8 @@ class SettingsController
             ],
             'models' => self::MODELS,
             'people' => User::where('allowed', true)->orderBy('id')->get(['id', 'name', 'telegram_id']),
+            'ownerId' => $this->settings->owner()?->id,
+            'reminders' => ['timezone' => $this->settings->get('timezone'), 'hour' => $this->reminders->hour()],
             'invite' => $invite && $username ? "https://t.me/$username?start=$invite" : null,
         ]);
     }
@@ -101,6 +104,15 @@ class SettingsController
         return back();
     }
 
+    public function reminders(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['timezone' => 'required|timezone:all_with_bc', 'hour' => 'required|integer|between:0,23'], ['timezone.*' => 'Choose a time zone from the list.']);
+        $this->settings->set('timezone', $data['timezone']);
+        $this->settings->set('remind_hour', (string) $data['hour']);
+
+        return back();
+    }
+
     public function invite(): RedirectResponse
     {
         $this->settings->newInvite();
@@ -112,6 +124,8 @@ class SettingsController
     public function remove(User $user): RedirectResponse
     {
         $user->update(['allowed' => false]);
+        // An open link was meant for someone else. Without an owner, it would make them the owner.
+        $this->settings->forget('invite');
 
         return back();
     }

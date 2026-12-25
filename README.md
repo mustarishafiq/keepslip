@@ -2,9 +2,9 @@
 
 > Snap a receipt. Find it later. Get reminded before the warranty ends.
 
-Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving.
+Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving. Later, find it on a web page made for phones, tablets and computers.
 
-**Status: early.** Capturing receipts works. The web app for finding them, and the warranty reminders, come next.
+**Status: early.** You can capture receipts, find them, and get warranty reminders. Packs of receipts for tax time come next.
 
 ## What it does today
 
@@ -12,7 +12,8 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 - Never saves a guess. You press **Save receipt** or **Fix something**.
 - Asks when a date is unclear: `03/04/2026` can be 3 April or 4 March.
 - Points out a receipt you already saved.
-- Records when the warranty ends.
+- Reminds you in Telegram 30 days and 7 days before a warranty ends, at an hour you choose.
+- Finds a receipt by its shop or by anything printed on it, and shows what is still under warranty.
 - Handles any currency, and never mixes them.
 
 ## Run it
@@ -30,7 +31,7 @@ Open <http://localhost:8080> and choose a password. The page then takes you thro
 2. **Add an [OpenRouter](https://openrouter.ai) key** with a spending limit. Reading a receipt cost about $0.01 to $0.02 in [our test](docs/reading-test.md).
 3. **Link your Telegram** by scanning a code. You can invite other people the same way.
 
-Then send the bot a photo of a receipt. There are no settings files to edit.
+Then send the bot a photo of a receipt, or add one on the page. There are no settings files to edit.
 
 The bot asks Telegram for messages, so it works at home without a domain or open ports. If something is wrong, the page says what. For more, see `docker compose logs`.
 
@@ -49,18 +50,19 @@ git pull && docker compose up -d --build
 ## Your data
 
 - Photos and details stay on your machine, in the `photos` and `db` Docker volumes. Back up both together: the key that decrypts your settings is in `photos`.
-- Each photo passes through Telegram, and goes to OpenRouter to be read. OpenRouter is asked to use only providers that do not keep or train on it.
+- Each photo goes to OpenRouter to be read. One sent to the bot also passes through Telegram. OpenRouter is asked to use only providers that do not keep or train on it.
 - The bot token and OpenRouter key are stored encrypted and never shown again.
-- Only people you invite can use the bot, and each person sees only their own receipts.
-- Deleting a receipt deletes its photo from your machine. The copy in your Telegram chat stays until you delete it there.
+- Only people you invite can use the bot, and each person sees only their own receipts. The web page shows the receipts of the first person who linked Telegram; the others use the bot.
+- Deleting a receipt deletes its photo from your machine. A copy in your Telegram chat stays until you delete it there.
 
 ## How it works
 
 | Part | Job |
 |---|---|
-| Web page | Setup and settings |
+| Web page | Finding, adding and correcting receipts, and settings |
 | `keepslip:bot` | Listens to Telegram, stores the photo, handles buttons and answers |
 | `queue:work` | Reads photos in the background and tries again after a passing fault |
+| `schedule:work` | Sends the reminders. One missed while the computer was off is sent when it is back |
 | PostgreSQL | Receipts, and the queue |
 | [`src/`](src) | Turns what the model read into dates and amounts. Plain code, so the same text always gives the same answer |
 
@@ -78,11 +80,12 @@ composer test
 php artisan keepslip:install && php artisan serve
 ```
 
-In two more terminals, run the bot and the reader:
+In three more terminals, run the bot, the reader and the reminders:
 
 ```sh
 php artisan keepslip:bot
 php artisan queue:work --timeout=150
+php artisan schedule:work
 ```
 
 ## License
