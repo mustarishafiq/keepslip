@@ -114,7 +114,7 @@ php artisan schedule:work
 
 Try the demo, add your country's [tax pack](docs/tax-packs.md), or tell us about a receipt that is read wrongly. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If Keepslip saved you a warranty claim, you can [buy me a coffee on Ko-fi](https://ko-fi.com/mustarishafiq).
+If Keepslip saved you a warranty claim, you can support it on [Ko-fi](https://ko-fi.com/mustarishafiq) or [Buy Me a Coffee](https://buymeacoffee.com/mustarishafiq).
 
 ## License
 
