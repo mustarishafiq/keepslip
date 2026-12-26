@@ -10,7 +10,6 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 
 <p>
   <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
-  <a href="https://buymeacoffee.com/mustarishafiq"><img src="docs/images/buy-me-a-coffee.png" alt="Buy me a coffee" width="160"></a>
 </p>
 
 **Status: early.** Everything below works, but it is new. Keep your paper receipts for now.
@@ -125,7 +124,6 @@ Keepslip is free and has no ads. If it saved you a warranty claim, a coffee help
 
 <p>
   <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
-  <a href="https://buymeacoffee.com/mustarishafiq"><img src="docs/images/buy-me-a-coffee.png" alt="Buy me a coffee" width="160"></a>
 </p>
 
 ## License
