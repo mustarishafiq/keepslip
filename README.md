@@ -8,6 +8,11 @@ Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, re
 
 ![Keepslip on a computer and a phone: warranties that end soon, a receipt waiting for its date, and tax receipts](docs/images/cover.jpg)
 
+<p>
+  <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
+  <a href="https://buymeacoffee.com/mustarishafiq"><img src="docs/images/buy-me-a-coffee.png" alt="Buy me a coffee" width="160"></a>
+</p>
+
 **Status: early.** Everything below works, but it is new. Keep your paper receipts for now.
 
 ## Look around first
@@ -114,7 +119,14 @@ php artisan schedule:work
 
 Try the demo, add your country's [tax pack](docs/tax-packs.md), or tell us about a receipt that is read wrongly. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If Keepslip saved you a warranty claim, you can support it on [Ko-fi](https://ko-fi.com/mustarishafiq) or [Buy Me a Coffee](https://buymeacoffee.com/mustarishafiq).
+## Support Keepslip
+
+Keepslip is free and has no ads. If it saved you a warranty claim, a coffee helps keep it going.
+
+<p>
+  <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
+  <a href="https://buymeacoffee.com/mustarishafiq"><img src="docs/images/buy-me-a-coffee.png" alt="Buy me a coffee" width="160"></a>
+</p>
 
 ## License
 
