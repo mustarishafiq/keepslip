@@ -6,7 +6,7 @@
 
 Send a photo of a receipt to your own Telegram bot. Keepslip keeps the photo, reads the shop, total and date, and asks you to check them before saving. Later, find it on a web page made for phones, tablets and computers.
 
-![Keepslip on a computer and a phone: warranties that end soon, a receipt waiting for its date, and tax receipts](docs/images/cover.jpg)
+![A receipt is read from its photo, gets a two-year warranty, and joins the list of warranties](docs/images/demo.gif)
 
 <p>
   <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
